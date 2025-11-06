@@ -1,0 +1,67 @@
+import HomeView from '@/views/HomeView.vue';
+import { createRouter, createWebHistory } from 'vue-router';
+import AirplanesView from '../views/airplanes/AirplanesView.vue';
+import CreateAirplaneView from '@/views/airplanes/CreateAirplaneView.vue';
+import FlightsView from '@/views/flights/FlightsView.vue';
+import DetailflightView from '@/views/flights/DetailflightView.vue';
+import CreateFlightView from '@/views/flights/CreateFlightView.vue';
+import UpdateFlightView from '@/views/flights/UpdateFlightView.vue';
+import BookingsView from '@/views/bookings/BookingsView.vue';
+import UpdateBookingView from '@/views/bookings/UpdateBookingView.vue';
+import StatisticsBookingView from '@/views/bookings/StatisticsBookingView.vue';
+
+export const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+    },
+    {
+      path: '/airplanes',
+      name: 'airplanes',
+      component: AirplanesView,
+    },
+    {
+      path: '/airplanes/create',
+      name: 'createAirplane',
+      component: CreateAirplaneView,
+    },
+    {
+      path: '/flight/all',
+      name: 'flight',
+      component: FlightsView,
+    },
+    {
+      path: '/flight/:id',
+      name: 'detailFlight',
+      component: DetailflightView,
+    },
+    {
+      path: '/flight/create',
+      name: 'createFlight',
+      component: CreateFlightView,
+    },
+    {
+      path: '/flight/:id/update',
+      name: 'updateFlight',
+      component: UpdateFlightView,
+    },
+    {
+      path: '/bookings',
+      name: 'bookings',
+      component: BookingsView,
+    },
+    {
+      path: '/bookings/:id/update',
+      name: 'updateBooking',
+      component: UpdateBookingView,
+    },
+    {
+      path: 'statistics/bookings',
+      name: 'statisticsBooking',
+      component: StatisticsBookingView,
+    },
+  ],
+});
