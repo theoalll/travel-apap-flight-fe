@@ -1,0 +1,135 @@
+import type { BookingResponseDTO, BookingRequestDTO } from "@/interfaces/booking.interface";
+import type { BookingStatisticsDTO } from "@/interfaces/helper/bookingStatistics.inteface";
+import { defineStore } from 'pinia'
+import axios from "axios";
+import { toast } from 'vue-sonner';
+import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+
+const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
+
+export const useBookingStore = defineStore('booking', {
+    state: () => ({
+        bookings: [] as BookingResponseDTO[],
+        loading: false,
+        error: null as null | string,
+    }),
+    actions: {
+        async fetchBookings() {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}`);
+                this.bookings = response.data.data;
+                return response.data.data;
+            } catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while fetching bookings: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async createBooking(bookingData: BookingRequestDTO) {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.post<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/create`, bookingData);
+                if (response.status === 201) {
+                    this.bookings.push(response.data.data);
+                    toast.success(response.data.message)
+                    return response.data.data;
+                }
+                else {
+                    toast.warning(response.data.message)
+                }
+            }
+            catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while creating booking: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async getBookingById(bookingId: string) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const response = await axios.get<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${bookingId}`);
+                return response.data.data;
+            } catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while fetching booking: ${this.error}`);
+                return null;
+            } finally {
+                this.loading = false;
+            }
+        },
+        async updateBooking(bookingData: BookingRequestDTO) {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.post<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/update`, bookingData);
+                if (response.status === 201) {
+                    toast.success(response.data.message)
+                    await this.fetchBookings();
+                    return response.data.data;
+                }
+                else {
+                    toast.warning(response.data.message)
+                }
+            }
+            catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while updating booking: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async deleteBooking(id: string) {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.delete<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${id}/delete`);
+
+                if (response.status === 200) {
+                    toast.success(response.data.message)
+                    await this.fetchBookings();
+                    return response.data.data;
+                }
+                else {
+                    toast.warning(response.data.message)
+                }
+            } catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while deleting booking: ${this.error}`);
+
+            } finally {
+                this.loading = false;
+            }
+        },
+        async getStatistics() {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.post<CommonResponseInterface<BookingStatisticsDTO>>(`${baseBookingUrl}/create`);
+                if (response.status === 201) {
+                    toast.success(response.data.message)
+                    return response.data.data;
+                }
+                else {
+                    toast.warning(response.data.message)
+                }
+            }
+            catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while fetching statistics: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        }
+    }
+})
