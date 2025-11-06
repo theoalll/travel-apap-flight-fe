@@ -142,7 +142,7 @@
                                     </TableCell>
                                     <TableCell>{{ formatDate(airplane.createdAt) }}</TableCell>
                                     <TableCell>
-                                        <div class="flex gap-1">
+                                        <div v-if="airplane.status === 'Active'" class="flex gap-1">
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
