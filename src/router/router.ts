@@ -59,7 +59,7 @@ export const router = createRouter({
       component: UpdateBookingView,
     },
     {
-      path: 'statistics/bookings',
+      path: '/statistics/bookings',
       name: 'statisticsBooking',
       component: StatisticsBookingView,
     },
