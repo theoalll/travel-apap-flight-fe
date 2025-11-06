@@ -191,8 +191,6 @@ const quickActions = [
   },
 ]
 
-// --- Computed Properties ---
-
 const lastUpdatedText = computed(() => {
   return lastUpdated.value.toLocaleTimeString('id-ID', {
     hour: '2-digit',
@@ -214,10 +212,9 @@ async function fetchDashboardData() {
 }
 
 onMounted(() => {
-  fetchDashboardData()
+  fetchDashboardData();
 })
 </script>
 
 <style scoped>
-/* Tidak perlu style tambahan, semua ditangani oleh Tailwind */
 </style>

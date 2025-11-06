@@ -13,21 +13,38 @@ export const useAirplaneStore = defineStore('airplane', {
         error: null as null | string,
     }),
     actions: {
-        async fetchAirplanes() {
-            this.loading = true;
-            this.error = null;
+        async fetchAirplanes(
+            isActive?: string,
+            keyword?: string,
+            airline?: string,
+            model?: string,
+            year?: string
+            ) {
+            this.loading = true
+            this.error = null
 
             try {
-                const response = await axios.get<CommonResponseInterface<AirplaneResponseDTO[]>>(`${baseAirplaneUrl}/all`);
-                this.airplanes = response.data.data;
-                return response.data.data;
+                const params = new URLSearchParams()
+
+                if (isActive) params.append('isActive', isActive)
+                if (keyword) params.append('keyword', keyword)
+                if (airline) params.append('airline', airline)
+                if (model) params.append('model', model)
+                if (year) params.append('year', year)
+                
+                const response = await axios.get<CommonResponseInterface<AirplaneResponseDTO[]>>(
+                `${baseAirplaneUrl}/all?${params.toString()}`
+                )
+
+                this.airplanes = response.data.data
+                return response.data.data
             } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while fetching airplanes: ${this.error}`);
+                this.error = error instanceof Error ? error.message : 'Unknown error'
+                toast.error(`Error while fetching airplanes: ${this.error}`)
             } finally {
-                this.loading = false;
+                this.loading = false
             }
-        },
+            },
         async createAirplane(airplaneData: AirplaneRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -51,28 +68,38 @@ export const useAirplaneStore = defineStore('airplane', {
             }
         },
         async deleteAirplane(id: string) {
-            this.loading = true;
-            this.error = null;
+            this.loading = true
+            this.error = null
 
             try {
-                const response = await axios.delete<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/delete`);
+                const response = await axios.delete<CommonResponseInterface<AirplaneResponseDTO>>(
+                `${baseAirplaneUrl}/${id}/delete`
+                )
 
                 if (response.status === 200) {
-                    toast.success(response.data.message)
-                    await this.fetchAirplanes();
-                    return response.data.data;
+                toast.success(response.data.message)
+                await this.fetchAirplanes()
+                return response.data.data
+                } else {
+                toast.warning(response.data.message)
                 }
-                else {
-                    toast.warning(response.data.message)
-                }
-            } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while deleting airplanes: ${this.error}`);
+            } catch (error: any) {
+                const serverMessage = error.response?.data?.message
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error')
 
+                if (serverMessage?.includes('\n')) {
+                    const [title, ...rest] = serverMessage.split('\n')
+                    toast.error(title, { description: rest.join('\n') })
+                } else {
+                    toast.error(serverMessage)
+                }
+                if (!serverMessage) {
+                    toast.error(serverMessage || `Error while deleting airplane: ${this.error}`)
+                }
             } finally {
-                this.loading = false;
+                this.loading = false
             }
-        },
+        }
 
     }
 })
