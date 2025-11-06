@@ -10,6 +10,7 @@ const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
 export const useBookingStore = defineStore('booking', {
     state: () => ({
         bookings: [] as BookingResponseDTO[],
+        flightBookings: [] as BookingResponseDTO[],
         loading: false,
         error: null as null | string,
     }),
@@ -25,6 +26,29 @@ export const useBookingStore = defineStore('booking', {
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error while fetching bookings: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async fetchBookingsByFlight(flightNumber: string) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?flightNumber=${flightNumber}`);
+                
+                if (response.data && response.data.status === 200) {
+                    this.flightBookings = response.data.data; 
+                    return response.data.data;
+                } else {
+                    toast.warning(response.data.message || 'Could not fetch bookings for this flight.');
+                    this.flightBookings = [];
+                    return [];
+                }
+            } catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while fetching flight bookings: ${this.error}`);
+                this.flightBookings = [];
+                return [];
             } finally {
                 this.loading = false;
             }

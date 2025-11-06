@@ -3,7 +3,7 @@ export interface SeatResponseDTO {
     classFlightId: number;
     passengerId: string | null;
     seatCode: string;
-    isBooked: boolean;
+    booked: boolean;
     createdAt: string;
     updatedAt: string;
     message: string;

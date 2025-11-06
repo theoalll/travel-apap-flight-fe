@@ -82,7 +82,7 @@ const isSheetOpen = ref(false)
 const navigationLinks = [
   { name: 'Home', href: '/' },
   { name: 'Airplanes', href: '/airplanes' },
-  { name: 'Flights', href: '/flights' },
+  { name: 'Flights', href: '/flight/all' },
   { name: 'Flight Bookings', href: '/bookings' },
 ]
 </script>

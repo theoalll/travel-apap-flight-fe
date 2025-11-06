@@ -1,6 +1,263 @@
-<script>
+<template>
+    <main class="container max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <div class="space-y-6">
+
+            <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight flex items-center gap-2">
+                        <Plane class="h-7 w-7 text-primary" />
+                        All Flights
+                    </h1>
+                    <p class="text-lg text-muted-foreground">
+                        Find and book your next flight.
+                    </p>
+                </div>
+                <Button asChild size="lg">
+                    <RouterLink to="/flight/create">
+                        <Plus class="h-4 w-4 mr-2" />
+                        Create Flight
+                    </RouterLink>
+                </Button>
+            </header>
+
+            <FlightFilterBar
+                v-model:mode="mode"
+                v-model="filters"
+                :airlines="airlineStore.airlines"
+                :airports="airportStore.airports"
+                :loading="flightStore.loading"
+                @apply-filters="handleApplyFilters"
+            />
+
+            <FlightSelectionBar
+                v-if="mode === 'roundtrip' && selectedDeparture"
+                :departure-flight="selectedDeparture"
+                :return-flight="selectedReturn"
+                @proceed="handleProceedToBooking"
+            />
+
+            <div class="space-y-4">
+                <h2 class="text-2xl font-semibold">{{ listTitle }}</h2>
+                
+                <div v-if="flightStore.loading" class="flex justify-center items-center h-48">
+                    <Loader2 class="h-10 w-10 animate-spin text-primary" />
+                </div>
+
+                <div 
+                    v-else-if="flightStore.flights.length === 0" 
+                    class="text-center h-48 flex flex-col justify-center items-center bg-muted rounded-2xl"
+                >
+                    <PackageOpen class="h-12 w-12 text-muted-foreground" />
+                    <h3 class="text-xl font-semibold mt-2">No Flights Found</h3>
+                    <p class="text-muted-foreground">Try adjusting your filters or search criteria.</p>
+                </div>
+
+                <FlightCard
+                    v-else
+                    v-for="flight in flightStore.flights"
+                    :key="flight.flightNumber"
+                    :flight="flight"
+                    :mode="mode"
+                    :is-return-journey="isReturnJourney"
+                    :is-selected="isSelected(flight)"
+                    @view-detail="handleViewDetail(flight.flightNumber)"
+                    @update="handleUpdate(flight.flightNumber)"
+                    @cancel="openCancelModal(flight.flightNumber)"
+                    @book-flight="handleBookOneWay(flight)"
+                    @select-departure="handleSelectDeparture(flight)"
+                    @select-return="handleSelectReturn(flight)"
+                />
+            </div>
+        </div>
+
+        <VModal v-model="isConfirmOpen">
+            <template #title>
+                <div class="flex flex-col items-center gap-4 pt-4">
+                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-200">
+                        <AlertTriangle class="h-8 w-8 text-destructive" />
+                    </div>
+                    <span class="text-2xl font-semibold">Cancel Flight</span>
+                </div>
+            </template>
+            <template #default>
+                <div class="space-y-4 text-center">
+                    <p class="text-muted-foreground text-lg">
+                        Are you sure you want to cancel flight
+                        <strong class="text-foreground">{{ selectedFlightId }}</strong>?
+                    </p>
+                </div>
+            </template>
+            <template #footer>
+                <div class="grid grid-cols-2 gap-3 w-full">
+                    <Button variant="outline" size="lg" @click="isConfirmOpen = false">Back</Button>
+                    <Button variant="destructive" size="lg" @click="doCancelFlight" :disabled="isDeleting">
+                        <Loader2 v-if="isDeleting" class="h-4 w-4 mr-2 animate-spin" />
+                        Confirm Cancellation
+                    </Button>
+                </div>
+            </template>
+        </VModal>
+
+    </main>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRouter, RouterLink } from 'vue-router'
+import { toast } from 'vue-sonner'
+
+// Stores
+import { useFlightStore } from '@/stores/flight.store'
+import type { FlightFilterParams } from '@/stores/flight.store'
+import { useAirlineStore } from '@/stores/airline.store'
+import { useAirportStore } from '@/stores/airport.store'
+
+// Types
+import type { FlightResponseDTO } from '@/interfaces/flight.interface'
+
+// Komponen
+import FlightFilterBar from '@/components/flights/FlightFilterBar.vue'
+import FlightCard from '@/components/flights/FlightCard.vue'
+import FlightSelectionBar from '@/components/flights/FlightSelectionBar.vue'
+import VModal from '@/components/common/VModal.vue'
+
+// Shadcn
+import { Button } from '@/components/ui/button'
+
+// Icons
+import { Plane, Plus, Loader2, PackageOpen, AlertTriangle } from 'lucide-vue-next'
+
+// --- State & Stores ---
+const router = useRouter()
+const flightStore = useFlightStore()
+const airlineStore = useAirlineStore()
+const airportStore = useAirportStore()
+
+// State untuk UI
+const mode = ref<'oneway' | 'roundtrip'>('oneway')
+const filters = ref<FlightFilterParams>({
+    originAirport: '',
+    destinationAirport: '',
+    airline: '',
+    status: 'Scheduled', // Default "Scheduled"
+    isInactive: false,   // Default "Active Only"
+    keyword: ''
+})
+
+// State untuk Round Trip
+const selectedDeparture = ref<FlightResponseDTO | null>(null)
+const selectedReturn = ref<FlightResponseDTO | null>(null)
+
+// State untuk Modal
+const isConfirmOpen = ref(false)
+const isDeleting = ref(false)
+const selectedFlightId = ref<string | null>(null)
+
+// --- Computed ---
+const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null)
+
+const listTitle = computed(() => {
+    if (mode.value === 'roundtrip') {
+        return selectedDeparture.value ? 'Select Return Flight' : 'Select Departure Flight'
+    }
+    return 'Available Flights'
+})
+
+// --- Watchers ---
+// Menangani reset state saat ganti mode
+watch(mode, (newMode) => {
+    resetSelections()
+    if (newMode === 'oneway') {
+        // Hapus filter return otomatis jika ada
+        handleApplyFilters()
+    }
+})
+
+// --- Data Fetching ---
+onMounted(() => {
+    // Fetch data untuk filter
+    airlineStore.fetchAirlines()
+    airportStore.fetchAirports()
+    // Fetch penerbangan awal
+    handleApplyFilters()
+})
+
+// --- Methods ---
+
+function handleApplyFilters() {
+    flightStore.fetchFlights(filters.value)
+}
+
+function resetSelections() {
+    selectedDeparture.value = null
+    selectedReturn.value = null
+}
+
+function isSelected(flight: FlightResponseDTO): boolean {
+    if (selectedDeparture.value?.flightNumber === flight.flightNumber) return true
+    if (selectedReturn.value?.flightNumber === flight.flightNumber) return true
+    return false
+}
+
+// --- Handler Aksi Kartu ---
+
+function handleViewDetail(id: string) {
+    router.push(`/flight/${id}`)
+}
+
+function handleUpdate(id: string) {
+    router.push(`/flight/${id}/update`)
+}
+
+function openCancelModal(id: string) {
+    selectedFlightId.value = id
+    isConfirmOpen.value = true
+}
+
+async function doCancelFlight() {
+    if (!selectedFlightId.value) return
+    isDeleting.value = true
+    try {
+        await flightStore.deleteFlight(selectedFlightId.value)
+        // Toast akan ditangani store, list akan update otomatis
+        isConfirmOpen.value = false
+        selectedFlightId.value = null
+    } finally {
+        isDeleting.value = false
+    }
+}
+
+// --- Handler Logika Booking ---
+
+function handleBookOneWay(flight: FlightResponseDTO) {
+    // Sesuai constraint
+    toast.info(`Redirecting to book flight: ${flight.flightNumber}`)
+    // router.push(`/book?flightId=${flight.flightNumber}`)
+}
+
+function handleSelectDeparture(flight: FlightResponseDTO) {
+    // Sesuai constraint
+    selectedDeparture.value = flight
+    selectedReturn.value = null // Reset pilihan return
+    
+    // Otomatis set filter untuk return flight
+    filters.value.originAirport = flight.destinationAirport.code
+    filters.value.destinationAirport = flight.originAirport.code
+    
+    // Panggil filter
+    handleApplyFilters()
+}
+
+function handleSelectReturn(flight: FlightResponseDTO) {
+    selectedReturn.value = flight
+}
+
+function handleProceedToBooking() {
+    // Sesuai constraint
+    if (!selectedDeparture.value || !selectedReturn.value) return
+    
+    toast.success('Proceeding to booking with 2 flights')
+    // router.push(`/book?departureId=${selectedDeparture.value.flightNumber}&returnId=${selectedReturn.value.flightNumber}`)
+}
 
 </script>
-<template>
-    
-</template>
