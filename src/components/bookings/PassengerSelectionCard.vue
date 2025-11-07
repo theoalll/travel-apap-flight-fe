@@ -25,13 +25,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     <div v-for="index in localPassengerCount" :key="index" class="space-y-1">
                         <Label :for="`pax-${index}`">Passenger {{ index }}</Label>
+                        
                         <ComboBoxDropdown
                             :id="`pax-${index}`"
-                            v-model="localSelectedPassengers[index - 1]"
+                            :model-value="localSelectedPassengers[index - 1] || undefined"
+                            @update:model-value="newValue => handlePassengerUpdate(index - 1, newValue)"
                             :options="passengerOptions(localSelectedPassengers[index - 1] || null)"
                             placeholder="Search passenger..."
                         />
-                    </div>
+                        </div>
                 </div>
             </div>
         </CardContent>
@@ -79,6 +81,22 @@ const localSelectedPassengers = computed({
     get: () => props.selectedPassengerIds,
     set: (value) => emit('update:selectedPassengerIds', value)
 })
+
+// --- FUNGSI BARU UNTUK HANDLER ---
+function handlePassengerUpdate(index: number, newValue: string) {
+    // 1. Buat salinan array
+    const newArray = [...localSelectedPassengers.value];
+    
+    // 2. Perbarui nilai di indeks.
+    // ComboBoxDropdown akan meng-emit string kosong ('') jika dikosongkan.
+    // Kita ubah '' menjadi null agar sesuai tipe data (string | null)[]
+    newArray[index] = newValue || null; 
+    
+    // 3. Emit seluruh array baru ke parent
+    emit('update:selectedPassengerIds', newArray);
+}
+// --- AKHIR FUNGSI BARU ---
+
 
 // --- Computed ---
 

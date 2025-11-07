@@ -84,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import type { PropType } from 'vue'
 
 // Stores
@@ -143,55 +143,77 @@ const localAssignment = computed({
 })
 
 // --- Watchers ---
-// Jika class berubah, fetch kursi & reset pilihan kursi
+// Hanya reset kursi jika kelas *berubah* secara manual
 watch(() => localAssignment.value.classFlightId, (newClassId, oldClassId) => {
-  // Reset pilihan kursi jika kelas benar-benar berubah
-  if (newClassId !== oldClassId) {
+  if (newClassId !== oldClassId && oldClassId !== null) { 
       localAssignment.value.seatAssignments = Array(props.selectedPassengers.length).fill(null)
-  }
-  
-  if (newClassId) {
-    fetchSeats()
+      if (newClassId) {
+        fetchSeats()
+      }
   }
 })
 
-// Jika daftar penumpang berubah (misal dari count), resize array seatAssignments
+// Sesuaikan ukuran array seatAssignments jika jumlah penumpang berubah
 watch(() => props.selectedPassengers.length, (newCount) => {
   const newSeats = Array(newCount).fill(null)
-  // Pertahankan kursi yg sudah dipilih jika memungkinkan
   localAssignment.value.seatAssignments.forEach((seatId, index) => {
     if (index < newCount) {
       newSeats[index] = seatId
     }
   })
   localAssignment.value.seatAssignments = newSeats
-}, { immediate: true }) // Jalankan segera saat setup
+}, { immediate: true }) 
+
+
+// --- onMounted ---
+// Panggil fetchSeats() saat komponen dimuat JIKA classId sudah ada
+onMounted(() => {
+    if (localAssignment.value.classFlightId) {
+        fetchSeats()
+    }
+})
 
 // --- Methods ---
 async function fetchSeats() {
   isLoadingSeats.value = true
+  // Ambil semua data kursi untuk penerbangan ini
   allSeatsForFlight.value = await seatStore.fetchSeatsByFlight(props.flight.flightNumber)
   isLoadingSeats.value = false
 }
 
-// --- Computed ---
-// Filter kursi berdasarkan Class ID yang dipilih DAN yang belum di-booking
+// --- Computed (LOGIKA DIPERBAIKI) ---
+
+/**
+ * Menghasilkan daftar kursi yang valid untuk dropdown.
+ * Aturan:
+ * 1. Kursi harus di kelas yang dipilih.
+ * 2. Kursi tidak boleh dipilih oleh penumpang LAIN di form ini.
+ * 3. Kursi harus (A) belum dibooking ATAU (B) kursi ini adalah kursi yang saat ini dipegang oleh penumpang.
+ */
 const availableSeatsForClass = (currentSeatId: number | null) => {
   const selectedClassId = localAssignment.value.classFlightId
   if (!selectedClassId) return []
 
-  // Kursi yang sudah dipilih oleh penumpang lain di form ini
+  // Kursi yang sudah dipilih oleh penumpang LAIN di form ini
   const seatsTakenInForm = localAssignment.value.seatAssignments
-    .filter(id => id !== null && id !== currentSeatId)
+    .filter(id => id !== null && id !== currentSeatId) 
 
-  return allSeatsForFlight.value.filter(seat =>
-    seat.classFlightId === selectedClassId &&
-    !seat.booked && // Belum di-booking di database
-    !seatsTakenInForm.includes(seat.id!)
-  )
+  return allSeatsForFlight.value.filter(seat => {
+    // 1. Kursi harus di kelas yang dipilih
+    if (seat.classFlightId !== selectedClassId) return false
+
+    // 2. Kursi tidak boleh dipilih oleh penumpang LAIN di form ini
+    if (seatsTakenInForm.includes(seat.id!)) return false
+
+    // 3. (B) Kursi ini adalah kursi yang saat ini dipegang oleh penumpang (selalu izinkan)
+    if (seat.id === currentSeatId) return true
+
+    // 4. (A) Jika bukan kursi saat ini, kursi harus available (belum di-book)
+    return !seat.booked;
+  })
 }
 
-// Konversi data untuk ComboBox
+// Konversi data untuk ComboBox Kursi
 const seatOptions = (currentSeatId: number | null) => {
   return availableSeatsForClass(currentSeatId).map(seat => ({
     value: seat.id!.toString(),

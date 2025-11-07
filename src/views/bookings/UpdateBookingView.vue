@@ -110,7 +110,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+// --- TAMBAHKAN 'nextTick' ---
+import { ref, computed, onMounted, watch, nextTick } from 'vue' 
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 
@@ -122,7 +123,8 @@ import { useSeatStore } from '@/stores/seat.store'
 
 // Types
 import type { FlightResponseDTO } from '@/interfaces/flight.interface'
-import type { BookingRequestDTO } from '@/interfaces/booking.interface'
+// --- GANTI BookingRequestDTO MENJADI UpdateBookingDTO ---
+import type { UpdateBookingDTO } from '@/interfaces/booking.interface'
 import type { PassengerResponseDTO } from '@/interfaces/passenger.interface'
 
 // Components
@@ -132,9 +134,26 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
+import { Separator } from '@/components/ui/separator' 
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, User, Users, ArrowLeft, Plane, CreditCard, AlertTriangle } from 'lucide-vue-next'
+import { Loader2, User, Users, ArrowLeft, Plane, CreditCard, AlertTriangle } from 'lucide-vue-next' 
+
+// --- Interface Internal ---
+interface PassengerSelection {
+  passengerId: string | null
+  seatId: number | null
+}
+interface BookingState {
+  classFlightId: number | null
+  seatAssignments: (number | null)[]
+}
+const createDefaultBookingState = (count: number): BookingState => ({
+  classFlightId: null,
+  seatAssignments: Array.from({ length: count }, () => ({
+    passengerId: null,
+    seatId: null,
+  })),
+})
 
 // --- State & Router ---
 const route = useRoute()
@@ -154,17 +173,19 @@ const flight = ref<FlightResponseDTO | null>(null)
 // --- Form State ---
 const contactEmail = ref('')
 const contactPhone = ref('')
-const passengerCount = ref(1)
-const selectedPassengerIds = ref<(string | null)[]>(Array(1).fill(null))
-const departureAssignment = ref<{ classFlightId: number | null, seatAssignments: (number | null)[] }>({
+// --- INISIALISASI DENGAN 0 AGAR KONSISTEN DENGAN ARRAY KOSONG ---
+const passengerCount = ref(0) 
+const selectedPassengerIds = ref<(string | null)[]>([])
+const departureAssignment = ref<BookingState>({
   classFlightId: null,
-  seatAssignments: Array(1).fill(null)
+  seatAssignments: []
 })
 
 // --- Computed ---
 const allPassengersList = computed(() => passengerStore.passengers)
 const allPassengersSelected = computed(() => {
-  if (selectedPassengerIds.value.length === 0) return false
+  if (passengerCount.value === 0) return false
+  if (selectedPassengerIds.value.length !== passengerCount.value) return false
   return selectedPassengerIds.value.every(id => id !== null)
 })
 const fullySelectedPassengers = computed((): PassengerResponseDTO[] => {
@@ -184,6 +205,7 @@ const totalPrice = computed(() => selectedClassPrice.value * passengerCount.valu
 
 // --- Watchers ---
 watch(passengerCount, (newCount, oldCount) => {
+  // Guard ini sekarang akan bekerja sesuai harapan
   if (isPageLoading.value) return 
 
   const newSelectedIds = Array(newCount).fill(null)
@@ -198,7 +220,7 @@ watch(passengerCount, (newCount, oldCount) => {
   departureAssignment.value.seatAssignments = newDepSeats
 })
 
-// --- Lifecycle ---
+// --- Lifecycle (Diperbarui) ---
 onMounted(async () => {
   isPageLoading.value = true
   if (!bookingId.value) {
@@ -232,27 +254,23 @@ onMounted(async () => {
       return
     }
 
-    // 3. Populate Form
+    // 3. Populate Form (Tunda setting passengerCount.value)
     flight.value = flightData
     contactEmail.value = bookingData.contactEmail
     contactPhone.value = bookingData.contactPhone
-    passengerCount.value = bookingData.passengerCount
-
+    
     // 4. Populate Class, Penumpang, dan Kursi
     const classId = flightData.classes.find(c => c.classType === bookingData.classFlight)?.id ?? null
-    
     const passengerIdsInBooking = bookingData.passengerList.map(p => p.id)
     const seatAssignments: (number | null)[] = []
-
-    // Map passengerId -> seatId
     const passengerSeatsMap = new Map<string, number | null>()
+
     allSeatsForThisFlight.forEach(seat => {
       if (seat.passengerId && passengerIdsInBooking.includes(seat.passengerId) && seat.classFlightId === classId) {
           passengerSeatsMap.set(seat.passengerId, seat.id);
       }
     });
 
-    // Buat ulang daftar 'selections' berdasarkan data penumpang di booking
     const passengerIds: (string | null)[] = []
     bookingData.passengerList.forEach(pax => {
         passengerIds.push(pax.id)
@@ -260,20 +278,29 @@ onMounted(async () => {
     });
     
     // Paskan ukuran array
-    while (passengerIds.length < passengerCount.value) {
+    while (passengerIds.length < bookingData.passengerCount) {
       passengerIds.push(null)
       seatAssignments.push(null)
     }
 
+    // 5. Set state array
     selectedPassengerIds.value = passengerIds
     departureAssignment.value = {
       classFlightId: classId,
       seatAssignments: seatAssignments
     }
 
+    // 6. BARU SET passengerCount.value
+    passengerCount.value = bookingData.passengerCount
+
+    // 7. Tunggu watcher (yang di-queue) selesai
+    await nextTick()
+    // Titik ini: Watcher telah berjalan, dan di-block oleh (isPageLoading.value === true)
+
   } catch (error: any) {
     toast.error(error.message || 'Failed to load booking data.')
   } finally {
+    // 8. BARU set isPageLoading = false
     isPageLoading.value = false
   }
 })
@@ -320,8 +347,8 @@ async function handleSubmitBooking() {
   
   isSaving.value = true
 
-  // Buat payload sesuai BookingRequestDTO
-  const payload: BookingRequestDTO = {
+  // Buat payload sesuai UpdateBookingDTO
+  const payload: UpdateBookingDTO = {
     id: bookingId.value,
     classFlightId: departureAssignment.value.classFlightId!,
     contactEmail: contactEmail.value,
@@ -331,6 +358,13 @@ async function handleSubmitBooking() {
       passengerId: paxId!,
       seatId: departureAssignment.value.seatAssignments[index]!
     }))
+  }
+
+  // Validasi akhir jika jumlah payload tidak sesuai
+  if (payload.passangerSeatList.length !== passengerCount.value) {
+      toast.error("Data penumpang tidak lengkap. Harap periksa kembali.");
+      isSaving.value = false;
+      return;
   }
 
   try {
