@@ -1,6 +1,357 @@
-<script>
-
-</script>
 <template>
-    
+    <main class="container max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <div class="space-y-6">
+
+            <header class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight flex items-center gap-2">
+                        <BookCopy class="h-7 w-7 text-primary" />
+                        Flight Bookings
+                    </h1>
+                    <p class="text-lg text-muted-foreground">
+                        Manage all passenger bookings.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <Button asChild size="lg" variant="outline" class="hidden sm:flex">
+                        <RouterLink to="/statistics/bookings">
+                            <BarChart class="h-4 w-4 mr-2" />
+                            View Statistics
+                        </RouterLink>
+                    </Button>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card class="rounded-2xl">
+                    <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <CardTitle class="text-sm font-medium">Total Bookings</CardTitle>
+                        <Ticket class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ totalBookings }}</div>
+                    </CardContent>
+                </Card>
+                <Card class="rounded-2xl">
+                    <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <CardTitle class="text-sm font-medium">Paid</CardTitle>
+                        <CheckCircle class="h-4 w-4 text-green-600" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ paidBookings }}</div>
+                    </CardContent>
+                </Card>
+                <Card class="rounded-2xl">
+                    <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
+                        <CardTitle class="text-sm font-medium">Unpaid</CardTitle>
+                        <Clock class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ unpaidBookings }}</div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <Card class="rounded-2xl">
+                <CardContent class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-6">
+                    <div class="space-y-1">
+                        <Label for="flightNumber">Flight Number</Label>
+                        <Input id="flightNumber" v-model="filters.flightNumber" placeholder="Search by flight number..." />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="status">Status</Label>
+                        <Select v-model="filters.status">
+                            <SelectTrigger id="status">
+                                <SelectValue placeholder="All Statuses" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Statuses</SelectItem>
+                                <SelectItem value="1">Unpaid</SelectItem>
+                                <SelectItem value="2">Paid</SelectItem>
+                                <SelectItem value="3">Cancelled</SelectItem>
+                                <SelectItem value="4">Rescheduled</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="contactEmail">Contact Email</Label>
+                        <Input id="contactEmail" v-model="filters.contactEmail" placeholder="Search by email..." />
+                    </div>
+                    <div class="space-y-1 lg:col-span-2">
+                        <Label for="search">Search (ID, Phone)</Label>
+                        <Input id="search" v-model="filters.keyword" placeholder="Booking ID, email, phone..." />
+                    </div>
+
+                    <div class="flex items-end space-x-2 pb-1">
+                        <div class="flex items-center space-x-2">
+                            <Switch 
+                            id="show-inactive" 
+                            :checked="filters.isInactive === 'y'"
+                            @update:checked="(val: boolean) => filters.isInactive = val ? 'y' : 'n'"
+                            />
+                            <Label for="show-inactive">Show Inactive</Label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-end gap-2 lg:col-span-2">
+                        <Button variant="outline" @click="resetFilters" class="w-1/2">
+                            <RotateCw class="h-4 w-4 mr-2" /> Reset
+                        </Button>
+                        <Button @click="handleFilter" class="w-1/2" :disabled="bookingStore.loading">
+                            <Loader2 v-if="bookingStore.loading" class="h-4 w-4 mr-2 animate-spin" />
+                            <Search v-else class="h-4 w-4 mr-2" />
+                            Search
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card class="rounded-2xl">
+                <CardHeader>
+                    <CardTitle>Booking List</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Booking ID</TableHead>
+                                <TableHead>Flight</TableHead>
+                                <TableHead>Class</TableHead>
+                                <TableHead>Contact Info</TableHead>
+                                <TableHead class="text-center">Pax</TableHead>
+                                <TableHead class="text-right">Total Price</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Created At</TableHead>
+                                <TableHead>Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <template v-if="bookingStore.loading">
+                                <TableRow>
+                                    <TableCell :colspan="9" class="h-24 text-center">
+                                        <Loader2 class="h-6 w-6 animate-spin text-muted-foreground mx-auto" />
+                                    </TableCell>
+                                </TableRow>
+                            </template>
+                            <template v-else-if="bookingStore.bookings.length === 0">
+                                <TableRow>
+                                    <TableCell :colspan="9" class="h-24 text-center">
+                                        No bookings found.
+                                    </TableCell>
+                                </TableRow>
+                            </template>
+                            <template v-else>
+                                <TableRow v-for="booking in bookingStore.bookings" :key="booking.id">
+                                    <TableCell class="font-medium">{{ booking.id }}</TableCell>
+                                    <TableCell>
+                                        <div>{{ booking.flightId }}</div>
+                                        <div class="text-xs text-muted-foreground">
+                                            {{ booking.originAirportCode }} &rarr; {{ booking.destinationAirportCode }}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>{{ booking.classFlight }}</TableCell>
+                                    <TableCell>
+                                        <div>{{ booking.contactEmail }}</div>
+                                        <div class="text-xs text-muted-foreground">{{ booking.contactPhone }}</div>
+                                    </TableCell>
+                                    <TableCell class="text-center">{{ booking.passengerCount }}</TableCell>
+                                    <TableCell class="text-right">{{ formatCurrency(booking.totalPrice) }}</TableCell>
+                                    <TableCell>
+                                        <Badge :variant="getStatusVariant(booking.status)">
+                                            {{ getStatusText(booking.status) }}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>{{ formatDate(booking.createdAt) }}</TableCell>
+                                    <TableCell>
+                                        <div class="flex gap-1">
+                                            <Button 
+                                                v-if="booking.status === 1 || booking.status === 2"
+                                                variant="outline" size="icon" asChild>
+                                                <RouterLink :to="`/bookings/${booking.id}/update`">
+                                                    <Pencil class="h-4 w-4" />
+                                                </RouterLink>
+                                            </Button>
+                                            <Button
+                                                v-if="booking.status === 1 || booking.status === 2"
+                                                variant="destructive"
+                                                size="icon"
+                                                @click="openCancelModal(booking.id)"
+                                            >
+                                                <XCircle class="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            </template>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
+
+        <VModal v-model="isModalOpen">
+            <template #title>
+                <div class="flex flex-col items-center gap-4 pt-4">
+                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-200">
+                        <AlertTriangle class="h-8 w-8 text-destructive" />
+                    </div>
+                    <span class="text-2xl font-semibold">Confirm Cancellation</span>
+                </div>
+            </template>
+            <template #default>
+                <div class="space-y-4 text-center">
+                    <p class="text-muted-foreground text-lg">
+                        Are you sure you want to cancel booking
+                        <strong class="text-foreground">{{ selectedBookingId }}</strong>?
+                    </p>
+                    <Alert variant="destructive" class="text-left rounded-lg">
+                        <AlertTriangle class="h-5 w-5" />
+                        <AlertDescription>
+                            This action cannot be undone. Check refund policy.
+                        </AlertDescription>
+                    </Alert>
+                </div>
+            </template>
+            <template #footer>
+                <div class="grid grid-cols-2 gap-3 w-full">
+                    <Button variant="outline" size="lg" @click="isModalOpen = false">Back</Button>
+                    <Button variant="destructive" size="lg" @click="handleCancelConfirm" :disabled="bookingStore.loading">
+                        <Loader2 v-if="bookingStore.loading" class="h-4 w-4 mr-2 animate-spin" />
+                        Confirm Cancellation
+                    </Button>
+                </div>
+            </template>
+        </VModal>
+    </main>
 </template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useBookingStore } from '@/stores/booking.store'
+import type { BookingFilterParams } from '@/stores/booking.store'
+
+// Komponen
+import VModal from '@/components/common/VModal.vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Switch } from '@/components/ui/switch'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+
+// Icons
+import {
+    BookCopy, BarChart, Ticket, CheckCircle, Clock, RotateCw, Search,
+    Loader2, Pencil, XCircle, AlertTriangle
+} from 'lucide-vue-next'
+
+// --- Store & State ---
+const bookingStore = useBookingStore()
+
+// State untuk filter
+const defaultFilters = {
+    flightNumber: '',
+    status: 'all',
+    contactEmail: '',
+    isInactive: 'n', // Default 'Active Only' (isDeleted=false)
+    keyword: ''
+}
+const filters = ref({ ...defaultFilters })
+
+// State untuk Modal
+const isModalOpen = ref(false)
+const selectedBookingId = ref<string | null>(null)
+
+// --- Computed Stats ---
+const totalBookings = computed(() => bookingStore.bookings.length)
+const paidBookings = computed(() => {
+    // Status 2 = Paid
+    return bookingStore.bookings.filter(b => b.status === 2).length
+})
+const unpaidBookings = computed(() => {
+    // Status 1 = Unpaid
+    return bookingStore.bookings.filter(b => b.status === 1).length
+})
+
+// --- Methods ---
+function handleFilter() {
+    const params: BookingFilterParams = {
+        ...filters.value,
+        status: filters.value.status === 'all' ? undefined : Number(filters.value.status),
+    }
+    bookingStore.fetchBookings(params)
+}
+
+function resetFilters() {
+    filters.value = { ...defaultFilters }
+    handleFilter()
+}
+
+// --- Modal & Action Methods ---
+function openCancelModal(id: string) {
+    selectedBookingId.value = id
+    isModalOpen.value = true
+}
+
+async function handleCancelConfirm() {
+    if (!selectedBookingId.value) return
+
+    // Panggil action delete dari store
+    // Store akan otomatis refresh list dan show toast
+    await bookingStore.deleteBooking(selectedBookingId.value)
+    
+    isModalOpen.value = false
+    selectedBookingId.value = null
+}
+
+// --- Helper Functions ---
+function formatDate(dateString: string) {
+    return new Date(dateString).toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+function formatCurrency(value: number) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+    }).format(value)
+}
+
+//
+function getStatusText(status: number) {
+    switch (status) {
+        case 1: return 'Unpaid';
+        case 2: return 'Paid';
+        case 3: return 'Cancelled';
+        case 4: return 'Rescheduled';
+        case 5: return 'Cancelled'; // Status 5 dari deleteBooking
+        default: return 'Unknown';
+    }
+}
+
+function getStatusVariant(status: number): 'default' | 'secondary' | 'destructive' | 'outline' {
+    switch (status) {
+        case 2: return 'default'; // Paid
+        case 1: return 'secondary'; // Unpaid
+        case 3:
+        case 5: return 'destructive'; // Cancelled
+        case 4: return 'outline'; // Rescheduled
+        default: return 'secondary';
+    }
+}
+
+// --- Lifecycle ---
+onMounted(() => {
+    handleFilter() // Load data awal
+})
+</script>

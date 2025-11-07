@@ -7,6 +7,14 @@ import type { CommonResponseInterface } from '@/interfaces/common.response.inter
 
 const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
 
+export interface BookingFilterParams {
+    flightNumber?: string;
+    status?: number;
+    contactEmail?: string;
+    isActive?: string; // 'y' atau 'n'
+    keyword?: string;
+}
+
 export const useBookingStore = defineStore('booking', {
     state: () => ({
         bookings: [] as BookingResponseDTO[],
@@ -15,14 +23,27 @@ export const useBookingStore = defineStore('booking', {
         error: null as null | string,
     }),
     actions: {
-        async fetchBookings() {
+        async fetchBookings(params: BookingFilterParams = {}) {
             this.loading = true;
             this.error = null;
 
             try {
-                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}`);
-                this.bookings = response.data.data;
-                return response.data.data;
+                const queryParams = new URLSearchParams();
+                if (params.flightNumber) queryParams.append('flightNumber', params.flightNumber);
+                if (params.status) queryParams.append('status', params.status.toString());
+                if (params.contactEmail) queryParams.append('contactEmail', params.contactEmail);
+                if (params.isActive) queryParams.append('isActive', params.isActive);
+                if (params.keyword) queryParams.append('keyword', params.keyword);
+
+                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?${queryParams.toString()}`);
+                
+                if (response.data && response.data.status === 200) {
+                    this.bookings = response.data.data; 
+                    return response.data.data;
+                } else {
+                    toast.warning(response.data.message || 'No bookings found.');
+                    this.bookings = [];
+                }
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error while fetching bookings: ${this.error}`);

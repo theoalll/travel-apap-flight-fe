@@ -230,9 +230,7 @@ async function doCancelFlight() {
 // --- Handler Logika Booking ---
 
 function handleBookOneWay(flight: FlightResponseDTO) {
-    // Sesuai constraint
-    toast.info(`Redirecting to book flight: ${flight.flightNumber}`)
-    // router.push(`/book?flightId=${flight.flightNumber}`)
+    router.push(`/bookings/create?flightId=${flight.flightNumber}`)
 }
 
 function handleSelectDeparture(flight: FlightResponseDTO) {
@@ -256,8 +254,7 @@ function handleProceedToBooking() {
     // Sesuai constraint
     if (!selectedDeparture.value || !selectedReturn.value) return
     
-    toast.success('Proceeding to booking with 2 flights')
-    // router.push(`/book?departureId=${selectedDeparture.value.flightNumber}&returnId=${selectedReturn.value.flightNumber}`)
+    router.push(`/bookings/create?departureFlightId=${selectedDeparture.value.flightNumber}&returnFlightId=${selectedReturn.value.flightNumber}`)
 }
 
 </script>
