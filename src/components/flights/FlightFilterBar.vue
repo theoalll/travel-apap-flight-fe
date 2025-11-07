@@ -151,7 +151,7 @@ function handleReset() {
         destinationAirport: '',
         airline: '',
         status: '',
-        isInactive: false,
+        isInactive: "false",
         keyword: ''
     }
     emit('update:modelValue', localFilters.value)

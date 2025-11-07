@@ -253,6 +253,13 @@ function handleSelectReturn(flight: FlightResponseDTO) {
         });
         return; // Jangan pilih penerbangan ini
     }
+
+    if (selectedDeparture.value.destinationAirport.code != flight.originAirport.code) {
+        toast.error("Invalid Return Flight", {
+            description: "The return flight origin airport must be the same as departure flight destination airport. Please select another flight."
+        });
+        return;
+    }
     
     // 4. Jika lolos validasi, pilih penerbangan
     selectedReturn.value = flight

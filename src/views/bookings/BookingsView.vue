@@ -171,7 +171,7 @@
                                                 </RouterLink>
                                             </Button>
                                             <Button 
-                                                v-if="booking.status === 1 || booking.status === 2"
+                                                v-if="booking.status === 1 || booking.status === 4"
                                                 variant="outline" size="icon" asChild>
                                                 <RouterLink :to="`/bookings/${booking.id}/update`">
                                                     <Pencil class="h-4 w-4" />

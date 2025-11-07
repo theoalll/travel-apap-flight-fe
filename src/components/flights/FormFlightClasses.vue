@@ -46,7 +46,6 @@
                     <div class="space-y-2">
                         <Label :for="`capacity-${index}`">Seat Capacity *</Label>
                         <Input :id="`capacity-${index}`" type="number" v-model.number="cls.seatCapacity" placeholder="e.g. 150" />
-                        <p class="text-sm text-muted-foreground">Available: {{ cls.availableSeats }} seats</p>
                     </div>
                     <div class="space-y-2">
                         <Label :for="`price-${index}`">Price (IDR) *</Label>
@@ -109,9 +108,8 @@ function addClass() {
     localClasses.value.push({
         flightId: '',
         classType: 'Economy',
-        seatCapacity: 0,
-        availableSeats: 0,
-        price: 0
+        seatCapacity: 76,
+        price: 760000
     })
 }
 

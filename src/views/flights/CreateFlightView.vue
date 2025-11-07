@@ -85,7 +85,7 @@ const airportStore = useAirportStore()
 const isLoading = ref(false)
 const selectedAirplaneCapacity = ref(0)
 
-const formInfo = ref({ airlineId: '', airplaneId: '' })
+const formInfo = ref({ airlineId: '', airplaneId: '', flightStatus: '', flightNumber: '' })
 const formRoute = ref({ 
     originAirportCode: '', 
     destinationAirportCode: '', 
@@ -160,7 +160,7 @@ async function handleSubmit() {
         await classFlightStore.createClassFlight({
             ...classItem,
             flightId: newFlight.flightNumber, 
-            availableSeats: classItem.seatCapacity 
+            seatCapacity: classItem.seatCapacity 
         })
     }
     

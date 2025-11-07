@@ -288,10 +288,8 @@ async function handleCancelBooking() {
     try {
         await bookingStore.deleteBooking(booking.value.id)
         isCancelModalOpen.value = false
-        toast.success('Booking cancelled successfully.')
         router.push('/bookings')
     } catch (error) {
-        // toast error akan ditangani oleh store
     } finally {
         isCancelling.value = false
     }

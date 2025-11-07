@@ -123,8 +123,7 @@ import { useSeatStore } from '@/stores/seat.store'
 
 // Types
 import type { FlightResponseDTO } from '@/interfaces/flight.interface'
-// --- GANTI BookingRequestDTO MENJADI UpdateBookingDTO ---
-import type { UpdateBookingDTO } from '@/interfaces/booking.interface'
+import type { BookingRequestDTO } from '@/interfaces/booking.interface'
 import type { PassengerResponseDTO } from '@/interfaces/passenger.interface'
 
 // Components
@@ -337,8 +336,8 @@ async function handleSubmitBooking() {
   
   isSaving.value = true
 
-  // Buat payload sesuai UpdateBookingDTO
-  const payload: UpdateBookingDTO = {
+  // Buat payload sesuai BookingRequestDTO
+  const payload: BookingRequestDTO = {
     id: bookingId.value,
     classFlightId: departureAssignment.value.classFlightId!,
     contactEmail: contactEmail.value,

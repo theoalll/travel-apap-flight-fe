@@ -393,9 +393,11 @@ onMounted(async () => {
 
 // --- Methods ---
 function formatDate(dateString?: string) {
-  return new Date(dateString).toLocaleString('id-ID', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-  })
+  if (dateString){
+    return new Date(dateString).toLocaleString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    })
+  }
 }
 
 

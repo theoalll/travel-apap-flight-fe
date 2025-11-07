@@ -161,10 +161,11 @@ export const useBookingStore = defineStore('booking', {
                 else {
                     toast.warning(response.data.message)
                 }
-            } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while deleting booking: ${this.error}`);
-
+            } catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
+                toast.error(`${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
