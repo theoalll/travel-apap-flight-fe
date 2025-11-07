@@ -165,6 +165,12 @@
                                     <TableCell>
                                         <div class="flex gap-1">
                                             <Button 
+                                                variant="default" size="icon" asChild>
+                                                <RouterLink :to="`/bookings/${booking.id}`">
+                                                    <Eye class="h-4 w-4" />
+                                                </RouterLink>
+                                            </Button>
+                                            <Button 
                                                 v-if="booking.status === 1 || booking.status === 2"
                                                 variant="outline" size="icon" asChild>
                                                 <RouterLink :to="`/bookings/${booking.id}/update`">
@@ -227,7 +233,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useBookingStore } from '@/stores/booking.store'
 import type { BookingFilterParams } from '@/stores/booking.store'
 
@@ -246,11 +252,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 // Icons
 import {
     BookCopy, BarChart, Ticket, CheckCircle, Clock, RotateCw, Search,
-    Loader2, Pencil, XCircle, AlertTriangle
+    Loader2, Pencil, XCircle, AlertTriangle, Eye
 } from 'lucide-vue-next'
 
 // --- Store & State ---
 const bookingStore = useBookingStore()
+const router = useRouter()
 
 // State untuk filter
 const defaultFilters = {
@@ -289,6 +296,10 @@ function handleFilter() {
 function resetFilters() {
     filters.value = { ...defaultFilters }
     handleFilter()
+}
+
+function handleViewDetail(id: string) {
+    router.push(`/bookings/${id}`)
 }
 
 // --- Modal & Action Methods ---

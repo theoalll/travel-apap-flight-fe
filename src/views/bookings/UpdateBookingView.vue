@@ -90,6 +90,29 @@
         v-model="bookingFlightState"
       />
 
+      <Card class="rounded-2xl">
+        <CardHeader>
+          <CardTitle class="text-xl flex items-center gap-2">
+            <CreditCard class="h-5 w-5" />
+            Price Summary
+          </CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-2">
+          <div class="flex justify-between items-center text-lg">
+            <span class="text-muted-foreground">
+              Price ({{ formatCurrency(selectedClassPrice) }} x {{ passengerCount }})
+            </span>
+            <span class="font-semibold">{{ formatCurrency(totalPrice) }}</span>
+          </div>
+          
+          <Separator class="my-2" />
+
+          <div class="flex justify-between items-center text-2xl font-bold pt-2">
+            <span>New Grand Total</span>
+            <span class="text-primary">{{ formatCurrency(totalPrice) }}</span>
+          </div>
+        </CardContent>
+      </Card>
       <footer class="flex justify-end gap-3 pt-4 sticky bottom-0 py-4 bg-background/80 backdrop-blur border-t z-10">
         <Button type="button" variant="outline" size="lg" @click="router.push('/bookings')">Cancel</Button>
         <Button type="submit" size="lg" :disabled="isSaving">
@@ -114,7 +137,7 @@ import { useSeatStore } from '@/stores/seat.store'
 
 // Types
 import type { FlightResponseDTO } from '@/interfaces/flight.interface'
-import type { BookingRequestDTO } from '@/interfaces/booking.interface' // Menggunakan BookingRequestDTO
+import type { BookingRequestDTO } from '@/interfaces/booking.interface'
 import type { PassengerResponseDTO } from '@/interfaces/passenger.interface'
 
 // Components
@@ -124,7 +147,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Loader2, User, Users, ArrowLeft, Plane } from 'lucide-vue-next'
+import { Separator } from '@/components/ui/separator' // <-- IMPORT BARU
+import { Loader2, User, Users, ArrowLeft, Plane, CreditCard } from 'lucide-vue-next' // <-- IMPORT BARU: CreditCard
 
 // --- Interface Internal ---
 interface PassengerSelection {
@@ -167,19 +191,35 @@ const bookingFlightState = ref<BookingState>(createDefaultBookingState(1))
 // --- Computed ---
 const allPassengersList = computed(() => passengerStore.passengers)
 
+// --- COMPUTED BARU UNTUK HARGA ---
+const selectedClass = computed(() => {
+  if (!flight.value || !bookingFlightState.value.classFlightId) {
+    return null
+  }
+  return flight.value.classes.find(
+    cls => cls.id === bookingFlightState.value.classFlightId
+  )
+})
+
+const selectedClassPrice = computed(() => {
+  return selectedClass.value?.price || 0
+})
+
+const totalPrice = computed(() => {
+  return selectedClassPrice.value * passengerCount.value
+})
+// --- AKHIR COMPUTED BARU ---
+
 // --- Watchers ---
-// Menangani penambahan/pengurangan penumpang
 watch(passengerCount, (newCount, oldCount) => {
-  if (isPageLoading.value) return // Jangan jalankan saat inisialisasi
+  if (isPageLoading.value) return 
 
   const currentSelections = bookingFlightState.value.passengerSelections
   if (newCount > oldCount) {
-    // Tambah slot penumpang baru
     for (let i = 0; i < newCount - oldCount; i++) {
       currentSelections.push({ passengerId: null, seatId: null })
     }
   } else {
-    // Kurangi penumpang dari belakang
     currentSelections.splice(newCount)
   }
 })
@@ -194,10 +234,9 @@ onMounted(async () => {
   }
 
   try {
-    // 1. Fetch semua data secara paralel
     const [bookingData, _] = await Promise.all([
       bookingStore.getBookingById(bookingId.value),
-      passengerStore.fetchPassengers() // Ambil daftar semua penumpang
+      passengerStore.fetchPassengers() 
     ])
 
     if (!bookingData) {
@@ -206,7 +245,6 @@ onMounted(async () => {
       return
     }
 
-    // 2. Fetch data flight & kursi (tergantung data booking)
     const [flightData, allSeatsForThisFlight] = await Promise.all([
       flightStore.getFlightById(bookingData.flightId),
       seatStore.fetchSeatsByFlight(bookingData.flightId)
@@ -218,33 +256,40 @@ onMounted(async () => {
       return
     }
 
-    // 3. Populate Form
     flight.value = flightData
     contactEmail.value = bookingData.contactEmail
     contactPhone.value = bookingData.contactPhone
     passengerCount.value = bookingData.passengerCount
 
-    // 4. Populate Class & Passenger/Seat Selections
     const classId = flightData.classes.find(c => c.classType === bookingData.classFlight)?.id ?? null
-    
     const passengerIdsInBooking = bookingData.passengerList.map(p => p.id)
 
-    const selections = passengerIdsInBooking.map(paxId => {
-      // Temukan kursi yang dipesan penumpang ini DI PENERBANGAN INI
-      const seat = allSeatsForThisFlight.find(s => 
-        s.passengerId === paxId && 
-        s.classFlightId === classId // Pastikan kursinya di kelas yang benar
-      )
-      
-      return {
-        passengerId: paxId,
-        seatId: seat ? seat.id : null
+    // Logika untuk mencocokkan penumpang dengan kursi mereka yang ada
+    const selections: PassengerSelection[] = []
+    const passengerSeatsMap = new Map<string, number | null>()
+
+    // Buat map dari passengerId -> seatId berdasarkan data kursi
+    allSeatsForThisFlight.forEach(seat => {
+      if (seat.passengerId && passengerIdsInBooking.includes(seat.passengerId)) {
+        // Hanya petakan kursi yang dimiliki oleh penumpang dalam booking ini
+        // dan yang sesuai dengan kelas yang dibooking
+        if (seat.classFlightId === classId) {
+            passengerSeatsMap.set(seat.passengerId, seat.id);
+        }
       }
-    })
+    });
+
+    // Buat ulang daftar 'selections' berdasarkan data penumpang di booking
+    bookingData.passengerList.forEach(pax => {
+        selections.push({
+            passengerId: pax.id,
+            seatId: passengerSeatsMap.get(pax.id) || null // Ambil seatId dari map
+        });
+    });
 
     // Pastikan jumlahnya sesuai
     while (selections.length < passengerCount.value) {
-      selections.push({ passengerId: "", seatId: null });
+      selections.push({ passengerId: null, seatId: null });
     }
 
     bookingFlightState.value = {
@@ -272,6 +317,13 @@ function validateForm(): boolean {
     toast.error(`Please select a flight class.`)
     return false
   }
+
+  // Cek apakah jumlah penumpang di form = passengerCount
+  if (state.passengerSelections.length !== passengerCount.value) {
+     toast.error(`Passenger count mismatch. Expected ${passengerCount.value}, but found ${state.passengerSelections.length}.`);
+     return false;
+  }
+
   for (let i = 0; i < state.passengerSelections.length; i++) {
     const pax = state.passengerSelections[i]
     if (!pax.passengerId) {
@@ -283,13 +335,13 @@ function validateForm(): boolean {
       return false
     }
   }
-  // Cek duplikat passenger
+  
   const passengerIds = state.passengerSelections.map(p => p.passengerId)
   if (new Set(passengerIds).size !== passengerIds.length) {
     toast.error(`Duplicate passenger selection detected.`)
     return false
   }
-  // Cek duplikat seat
+  
   const seatIds = state.passengerSelections.map(p => p.seatId)
   if (new Set(seatIds).size !== seatIds.length) {
     toast.error(`Duplicate seat selection detected.`)
@@ -303,33 +355,47 @@ async function handleSubmitBooking() {
   
   isSaving.value = true
 
-  // Buat payload sesuai BookingRequestDTO
   const payload: BookingRequestDTO = {
     id: bookingId.value,
     classFlightId: bookingFlightState.value.classFlightId!,
     contactEmail: contactEmail.value,
     contactPhone: contactPhone.value,
     passengerCount: passengerCount.value,
-    passangerSeatList: bookingFlightState.value.passengerSelections.map(p => ({
-      passengerId: p.passengerId!,
-      seatId: p.seatId!
-    }))
+    passangerSeatList: bookingFlightState.value.passengerSelections
+      .filter(p => p.passengerId && p.seatId) // Pastikan tidak ada yg null
+      .map(p => ({
+        passengerId: p.passengerId!,
+        seatId: p.seatId!
+      }))
+  }
+
+  // Validasi akhir jika jumlah payload tidak sesuai
+  if (payload.passangerSeatList.length !== passengerCount.value) {
+      toast.error("Data penumpang tidak lengkap. Harap periksa kembali.");
+      isSaving.value = false;
+      return;
   }
 
   try {
-    // Panggil action updateBooking (yang sudah diperbaiki)
     const result = await bookingStore.updateBooking(payload)
     if (result) {
       toast.success('Booking updated successfully!')
       router.push('/bookings')
-    } else {
-      // Toast error akan ditampilkan oleh store
     }
   } catch (error: any) {
     toast.error(error.message || 'An error occurred while saving.')
   } finally {
     isSaving.value = false
   }
+}
+
+// --- FUNGSI HELPER BARU ---
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+  }).format(value || 0)
 }
 
 function formatDate(dateString: string) {
