@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { PropType } from 'vue'
-import type { FlightClassesDTO } from '@/interfaces/flight.interface'
+import type { ClassFlightResponseDTO } from '@/interfaces/classFlight.interface'
 import type { SeatResponseDTO } from '@/interfaces/seat.interface'
 import FlightSeatMap from './FlightSeatMap.vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -74,7 +74,7 @@ import { ChevronDown } from 'lucide-vue-next'
 
 const props = defineProps({
     classData: {
-        type: Object as PropType<FlightClassesDTO>,
+        type: Object as PropType<ClassFlightResponseDTO>,
         required: true
     },
     seats: {
@@ -88,7 +88,7 @@ const props = defineProps({
 const isMapOpen = ref(false)
 
 const totalSeats = computed(() => props.classData.seatCapacity)
-const availableSeats = computed(() => props.classData.availableSeat)
+const availableSeats = computed(() => props.classData.availableSeats)
 const bookedSeats = computed(() => totalSeats.value - availableSeats.value)
 
 const occupancy = computed(() => {

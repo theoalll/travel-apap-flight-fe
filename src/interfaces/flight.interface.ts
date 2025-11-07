@@ -1,4 +1,5 @@
 import type { AirportDTO } from './helper/airport.interface';
+import type { ClassFlightResponseDTO } from './classFlight.interface'
 
 export interface FlightResponseDTO {
     flightNumber: string;
@@ -15,7 +16,7 @@ export interface FlightResponseDTO {
     baggageAllowance: number;
     facilities: string;
     status: string;
-    classes: FlightClassesDTO[];
+    classes: ClassFlightResponseDTO[];
     createdAt: string;
     updatedAt: string;
     inactive: boolean;
@@ -51,11 +52,4 @@ export interface UpdateFlightDTO {
     gate: string;
     baggageAllowance: number;
     facilities: string;
-}
-
-export interface FlightClassesDTO {
-    classType: string;
-    seatCapacity: number;
-    availableSeat: number;
-    price: number;
 }

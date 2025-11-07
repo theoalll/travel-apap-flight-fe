@@ -6,6 +6,14 @@ import type { CommonResponseInterface } from '@/interfaces/common.response.inter
 
 const baseAirplaneUrl = import.meta.env.VITE_API_URL + '/airplanes';
 
+export interface AirplaneFilterParams {
+    isActive?: string; // 'y' atau 'n'
+    keyword?: string;
+    airline?: string;
+    model?: string;
+    year?: string;
+}
+
 export const useAirplaneStore = defineStore('airplane', {
     state: () => ({
         airplanes: [] as AirplaneResponseDTO[],
@@ -13,38 +21,36 @@ export const useAirplaneStore = defineStore('airplane', {
         error: null as null | string,
     }),
     actions: {
-        async fetchAirplanes(
-            isActive?: string,
-            keyword?: string,
-            airline?: string,
-            model?: string,
-            year?: string
-            ) {
-            this.loading = true
-            this.error = null
+        async fetchAirplanes(params: AirplaneFilterParams = {}) {
+            this.loading = true;
+            this.error = null;
 
             try {
-                const params = new URLSearchParams()
+                // buat query params
+                const queryParams = new URLSearchParams();
+                if (params.isActive) queryParams.append('isActive', params.isActive);
+                if (params.keyword) queryParams.append('keyword', params.keyword);
+                if (params.airline) queryParams.append('airline', params.airline);
+                if (params.model) queryParams.append('model', params.model);
+                if (params.year) queryParams.append('year', params.year);
 
-                if (isActive) params.append('isActive', isActive)
-                if (keyword) params.append('keyword', keyword)
-                if (airline) params.append('airline', airline)
-                if (model) params.append('model', model)
-                if (year) params.append('year', year)
+                const response = await axios.get<CommonResponseInterface<AirplaneResponseDTO[]>>(`${baseAirplaneUrl}/all?${queryParams.toString()}`);
                 
-                const response = await axios.get<CommonResponseInterface<AirplaneResponseDTO[]>>(
-                `${baseAirplaneUrl}/all?${params.toString()}`
-                )
+                if (params.airline || params.keyword || params.model || params.year) {
+                    return response.data.data;
+                } else {
+                    this.airplanes = response.data.data;
+                    return response.data.data;
+                }
 
-                this.airplanes = response.data.data
-                return response.data.data
             } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error'
-                toast.error(`Error while fetching airplanes: ${this.error}`)
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while fetching airplanes: ${this.error}`);
+                return []; 
             } finally {
-                this.loading = false
+                this.loading = false;
             }
-            },
+        },
         async createAirplane(airplaneData: AirplaneRequestDTO) {
             this.loading = true;
             this.error = null;

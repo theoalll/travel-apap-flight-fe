@@ -205,7 +205,7 @@ import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useFlightStore } from '@/stores/flight.store'
 import { useSeatStore } from '@/stores/seat.store'
 import { useBookingStore } from '@/stores/booking.store'
-import type { FlightResponseDTO, FlightClassesDTO } from '@/interfaces/flight.interface'
+import type { FlightResponseDTO } from '@/interfaces/flight.interface'
 import type { SeatResponseDTO } from '@/interfaces/seat.interface'
 
 // Komponen Anak

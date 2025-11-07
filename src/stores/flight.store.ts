@@ -12,7 +12,7 @@ export interface FlightFilterParams {
     destinationAirport?: string;
     airline?: string;
     status?: string;
-    isInactive?: boolean;
+    isInactive?: string;
     keyword?: string;
 }
 
@@ -36,7 +36,7 @@ export const useFlightStore = defineStore('flight', {
                 if (params.isInactive) queryParams.append('isInactive', 'true');
                 if (params.keyword) queryParams.append('keyword', params.keyword);
                 
-                if (params.isInactive === undefined || params.isInactive === false) {
+                if (params.isInactive === undefined || params.isInactive === "false") {
                     queryParams.append('isInactive', 'false');
                 }
 
@@ -114,9 +114,19 @@ export const useFlightStore = defineStore('flight', {
                 } else {
                     toast.warning(response.data.message)
                 }
-            } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while updating flight: ${this.error}`);
+            } catch (error: any) {
+                const serverMessage = error.response?.data?.message
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error')
+
+                if (serverMessage?.includes('\n')) {
+                    const [title, ...rest] = serverMessage.split('\n')
+                    toast.error(title, { description: rest.join('\n') })
+                } else {
+                    toast.error(serverMessage)
+                }
+                if (!serverMessage) {
+                    toast.error(serverMessage || `Error while deleting airplane: ${this.error}`)
+                }
             } finally {
                 this.loading = false;
             }

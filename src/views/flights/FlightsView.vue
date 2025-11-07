@@ -140,7 +140,7 @@ const filters = ref<FlightFilterParams>({
     destinationAirport: '',
     airline: '',
     status: 'Scheduled', // Default "Scheduled"
-    isInactive: false,   // Default "Active Only"
+    isInactive: "false",   // Default "Active Only"
     keyword: ''
 })
 

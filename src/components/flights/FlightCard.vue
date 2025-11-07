@@ -43,7 +43,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2">
                     <div v-for="cls in flight.classes" :key="cls.classType">
                         <p class="font-semibold">{{ cls.classType }}</p>
-                        <p class="text-sm text-muted-foreground">{{ cls.availableSeat }}/{{ cls.seatCapacity }} seats</p>
+                        <p class="text-sm text-muted-foreground">{{ cls.availableSeats }}/{{ cls.seatCapacity }} seats</p>
                         <p class="text-sm font-medium text-green-600">{{ formatCurrency(cls.price) }}</p>
                     </div>
                 </div>

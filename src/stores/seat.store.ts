@@ -20,8 +20,6 @@ export const useSeatStore = defineStore('seat', {
                 const response = await axios.get<CommonResponseInterface<SeatResponseDTO[]>>(`${baseSeatUrl}/${flightId}`);
                 if (response.data && response.data.status === 200) {
                     this.seats = response.data.data;
-
-                    console.log(this.seats)
                     return response.data.data;
                 } else {
                     toast.warning(response.data.message || 'Could not fetch seats.');

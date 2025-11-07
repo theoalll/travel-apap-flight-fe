@@ -6,7 +6,7 @@
         role="combobox"
         :aria-expanded="open"
         class="w-full justify-between font-normal"
-      >
+        :disabled="props.disabled" >
         {{ value ? options.find((option) => option.value === value)?.label : placeholder }}
         <ChevronsUpDown class="ml-2 h-4 w-4 shrink-0 opacity-50" />
       </Button>
@@ -72,6 +72,10 @@ const props = defineProps({
     placeholder: {
         type: String,
         default: "Select an option"
+    },
+    disabled: {
+        type: Boolean,
+        default: false
     }
 })
 

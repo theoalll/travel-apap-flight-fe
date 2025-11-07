@@ -12,6 +12,5 @@ export interface ClassFlightRequestDTO {
     flightId: string;
     classType: string;
     seatCapacity: number;
-    availableSeats: number
     price: number;
 }
