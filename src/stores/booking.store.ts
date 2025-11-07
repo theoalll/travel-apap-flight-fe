@@ -169,23 +169,28 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
-        async getStatistics() {
+        async getStatistics(month: number, year: number) { 
             this.loading = true;
             this.error = null;
 
             try {
-                const response = await axios.post<CommonResponseInterface<BookingStatisticsDTO>>(`${baseBookingUrl}/create`);
-                if (response.status === 201) {
-                    toast.success(response.data.message)
+                const response = await axios.get<CommonResponseInterface<BookingStatisticsDTO>>(
+                    `${baseBookingUrl}/statistics?month=${month}&year=${year}`
+                );
+                
+                if (response.data && response.data.status === 200) {
+                    toast.success(response.data.message);
                     return response.data.data;
-                }
-                else {
-                    toast.warning(response.data.message)
+                } else {
+                    toast.warning(response.data.message || 'Failed to fetch statistics.');
+                    return null;
                 }
             }
-            catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
+            catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
                 toast.error(`Error while fetching statistics: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
