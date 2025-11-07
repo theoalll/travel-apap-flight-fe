@@ -188,8 +188,7 @@ onMounted(async () => {
     }
 
     // 2. Fetch data penerbangan
-    // Backend tidak punya filter by airplaneId, jadi fetch all dan filter di client
-    const allFlights = await flightStore.fetchFlights({ isInactive: "true" }) // Ambil semua (termasuk inactive)
+    const allFlights = await flightStore.fetchFlights({ isInactive: "false" })
     if (allFlights) {
       relatedFlights.value = allFlights.filter(f => f.airplaneId === airplaneId.value)
     }

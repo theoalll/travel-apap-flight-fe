@@ -148,7 +148,7 @@
                         Update Flight
                     </RouterLink>
                 </Button>
-                <Button v-if="canBook" size="lg" class="bg-green-600 hover:bg-green-700">
+                <Button v-if="canBook" @click="handleBook(flight.flightNumber)" size="lg" class="bg-green-600 hover:bg-green-700">
                     <Ticket class="h-4 w-4 mr-2" />
                     Book Flight
                 </Button>
@@ -294,6 +294,10 @@ function getSeatsForClass(classType: string): SeatResponseDTO[] {
     return seats.value.filter(seat => 
         seat.seatCode.includes(prefix)
     );
+}
+
+function handleBook(flightId: string) {
+    router.push(`/bookings/create?flightId=${flightId}`)
 }
 
 function formatDate(dateString: string) {

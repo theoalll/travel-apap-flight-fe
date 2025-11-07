@@ -66,9 +66,11 @@ export const useAirplaneStore = defineStore('airplane', {
                     toast.warning(response.data.message)
                 }
             }
-            catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while reviving airplane: ${this.error}`);
+            catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
+                toast.error(`Error while fetching statistics: ${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }
@@ -88,9 +90,11 @@ export const useAirplaneStore = defineStore('airplane', {
                     toast.warning(response.data.message)
                 }
             }
-            catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while creating airplane: ${this.error}`);
+            catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
+                toast.error(`${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }

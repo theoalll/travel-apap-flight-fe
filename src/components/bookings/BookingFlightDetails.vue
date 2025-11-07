@@ -168,9 +168,7 @@ watch(() => props.selectedPassengers.length, (newCount) => {
 // --- onMounted ---
 // Panggil fetchSeats() saat komponen dimuat JIKA classId sudah ada
 onMounted(() => {
-    if (localAssignment.value.classFlightId) {
-        fetchSeats()
-    }
+  fetchSeats()
 })
 
 // --- Methods ---

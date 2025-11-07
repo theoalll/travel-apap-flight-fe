@@ -91,9 +91,11 @@ export const useFlightStore = defineStore('flight', {
                 } else {
                     toast.warning(response.data.message)
                 }
-            } catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while creating flight: ${this.error}`);
+            } catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
+                toast.error(`${this.error}`);
+                return null;
             } finally {
                 this.loading = false;
             }

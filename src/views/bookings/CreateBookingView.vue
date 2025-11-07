@@ -21,7 +21,6 @@
     </div>
 
     <section v-else-if="step === 1 && !isPageLoading" class="space-y-8">
-      
       <Card class="rounded-2xl">
         <CardHeader>
           <CardTitle class="text-xl flex items-center gap-2">
@@ -48,6 +47,77 @@
       />
 
       <div v-if="allPassengersSelected" class="space-y-8">
+          <Card v-if="departureFlight" class="rounded-2xl overflow-hidden">
+            <CardHeader>
+                <CardTitle class="text-xl">{{ departureFlight?.flightNumber }}</CardTitle>
+                <CardDescription>{{ departureFlight?.airlineName }}</CardDescription>
+            </CardHeader>
+            <CardContent class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <div class="text-left">
+                        <h3 class="text-3xl font-bold">{{ departureFlight?.originAirport.code }}</h3>
+                        <p class="text-muted-foreground">{{ departureFlight?.originAirport.name }}</p>
+                        <p class="text-sm text-muted-foreground">{{ departureFlight?.originAirport.city }}, {{ departureFlight?.originAirport.country }}</p>
+                    </div>
+                    <div class="flex flex-col items-center flex-shrink-0 mx-4">
+                        <Plane class="h-6 w-6 text-primary" />
+                        <Badge variant="outline" class="mt-2">{{ departureFlight?.duration }}</Badge>
+                    </div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold">{{ departureFlight?.destinationAirport.code }}</h3>
+                        <p class="text-muted-foreground">{{ departureFlight?.destinationAirport.name }}</p>
+                        <p class="text-sm text-muted-foreground">{{ departureFlight?.destinationAirport.city }}, {{ departureFlight?.destinationAirport.country }}</p>
+                    </div>
+                </div>
+                
+                <Separator />
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+                    <div class="flex items-start gap-3">
+                        <CalendarDays class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Departure</h4>
+                            <p class="font-semibold text-base">{{ formatDate(departureFlight?.departureTime) }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <CalendarDays class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Arrival</h4>
+                            <p class="font-semibold text-base">{{ formatDate(departureFlight?.arrivalTime) }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Building2 class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Terminal</h4>
+                            <p class="font-semibold text-base">{{ departureFlight?.terminal }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <DoorOpen class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Gate</h4>
+                            <p class="font-semibold text-base">{{ departureFlight?.gate }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Briefcase class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Baggage</h4>
+                            <p class="font-semibold text-base">{{ departureFlight?.baggageAllowance }} kg</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Wifi class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Facilities</h4>
+                            <p class="font-semibold text-base">{{ departureFlight?.facilities }}</p>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
         <BookingFlightDetails
           v-if="departureFlight"
           title="Departure Flight Details"
@@ -55,6 +125,78 @@
           :selected-passengers="fullySelectedPassengers"
           v-model="departureAssignment"
         />
+
+        <Card v-if="returnFlight" class="rounded-2xl overflow-hidden">
+            <CardHeader>
+                <CardTitle class="text-xl">{{ returnFlight?.flightNumber }}</CardTitle>
+                <CardDescription>{{ returnFlight?.airlineName }}</CardDescription>
+            </CardHeader>
+            <CardContent class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <div class="text-left">
+                        <h3 class="text-3xl font-bold">{{ returnFlight?.originAirport.code }}</h3>
+                        <p class="text-muted-foreground">{{ returnFlight?.originAirport.name }}</p>
+                        <p class="text-sm text-muted-foreground">{{ returnFlight?.originAirport.city }}, {{ returnFlight?.originAirport.country }}</p>
+                    </div>
+                    <div class="flex flex-col items-center flex-shrink-0 mx-4">
+                        <Plane class="h-6 w-6 text-primary" />
+                        <Badge variant="outline" class="mt-2">{{ returnFlight?.duration }}</Badge>
+                    </div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold">{{ returnFlight?.destinationAirport.code }}</h3>
+                        <p class="text-muted-foreground">{{ returnFlight?.destinationAirport.name }}</p>
+                        <p class="text-sm text-muted-foreground">{{ returnFlight?.destinationAirport.city }}, {{ returnFlight?.destinationAirport.country }}</p>
+                    </div>
+                </div>
+                
+                <Separator />
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+                    <div class="flex items-start gap-3">
+                        <CalendarDays class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Departure</h4>
+                            <p class="font-semibold text-base">{{ formatDate(returnFlight?.departureTime) }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <CalendarDays class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Arrival</h4>
+                            <p class="font-semibold text-base">{{ formatDate(returnFlight?.arrivalTime) }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Building2 class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Terminal</h4>
+                            <p class="font-semibold text-base">{{ returnFlight?.terminal }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <DoorOpen class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Gate</h4>
+                            <p class="font-semibold text-base">{{ returnFlight?.gate }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Briefcase class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Baggage</h4>
+                            <p class="font-semibold text-base">{{ returnFlight?.baggageAllowance }} kg</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <Wifi class="h-5 w-5 text-primary mt-0.5" />
+                        <div>
+                            <h4 class="font-medium text-muted-foreground">Facilities</h4>
+                            <p class="font-semibold text-base">{{ returnFlight?.facilities }}</p>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
 
         <BookingFlightDetails
           v-if="returnFlight"
@@ -258,6 +400,12 @@ onMounted(async () => {
 })
 
 // --- Methods ---
+function formatDate(dateString?: string) {
+  return new Date(dateString).toLocaleString('id-ID', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  })
+}
+
 
 // Validasi sebelum ke Step 2
 function validateStep1(): boolean {
