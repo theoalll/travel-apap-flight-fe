@@ -246,14 +246,52 @@ function handleSelectDeparture(flight: FlightResponseDTO) {
     handleApplyFilters()
 }
 
+// --- FUNGSI DIPERBARUI ---
 function handleSelectReturn(flight: FlightResponseDTO) {
+    // 1. Pastikan penerbangan keberangkatan ada
+    if (!selectedDeparture.value) {
+        toast.error("Please select a departure flight first.");
+        return;
+    }
+
+    // 2. Konversi waktu ke objek Date untuk perbandingan
+    const departureArrivalTime = new Date(selectedDeparture.value.arrivalTime + 'Z') // force UTC
+    const returnDepartureTime = new Date(flight.departureTime + 'Z')
+
+    // 3. Lakukan validasi
+    if (returnDepartureTime <= departureArrivalTime) {
+        toast.error("Invalid Return Flight", {
+            description: "The return flight must depart after the departure flight arrives. Please select a later flight."
+        });
+        return; // Jangan pilih penerbangan ini
+    }
+    
+    // 4. Jika lolos validasi, pilih penerbangan
     selectedReturn.value = flight
 }
 
+// --- FUNGSI DIPERBARUI ---
 function handleProceedToBooking() {
-    // Sesuai constraint
-    if (!selectedDeparture.value || !selectedReturn.value) return
+    // 1. Cek apakah kedua flight sudah dipilih
+    if (!selectedDeparture.value || !selectedReturn.value) {
+        toast.error("Please select both a departure and a return flight.");
+        return
+    }
+
+    // 2. Validasi ulang (failsafe)
+    const departureArrivalTime = new Date(selectedDeparture.value.arrivalTime);
+    const returnDepartureTime = new Date(selectedReturn.value.departureTime);
+
+    if (returnDepartureTime <= departureArrivalTime) {
+        toast.error("Invalid Flight Combination", {
+            description: "The selected return flight departs before the departure flight arrives. Please select a different return flight."
+        });
+        // Kosongkan pilihan return yang tidak valid
+        selectedReturn.value = null; 
+        return;
+    }
     
+    // 3. Jika lolos, navigasi
     router.push(`/bookings/create?departureFlightId=${selectedDeparture.value.flightNumber}&returnFlightId=${selectedReturn.value.flightNumber}`)
 }
 
