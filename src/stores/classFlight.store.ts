@@ -13,10 +13,6 @@ export const useClassFlightStore = defineStore('classFlight', {
         error: null as null | string,
     }),
     actions: {
-        /**
-         * Create ClassFlight
-         *
-         */
         async createClassFlight(data: ClassFlightRequestDTO) {
             this.loading = true;
             try {
@@ -36,10 +32,6 @@ export const useClassFlightStore = defineStore('classFlight', {
             }
         },
 
-        /**
-         * Update ClassFlight
-         *
-         */
         async updateClassFlight(data: ClassFlightRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -71,10 +63,6 @@ export const useClassFlightStore = defineStore('classFlight', {
             }
         },
 
-        /**
-         * Delete ClassFlight
-         *
-         */
         async deleteClassFlight(id: number) {
             this.loading = true;
             try {

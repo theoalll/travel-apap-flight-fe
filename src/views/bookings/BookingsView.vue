@@ -361,8 +361,7 @@ function getStatusVariant(status: number): 'default' | 'secondary' | 'destructiv
     }
 }
 
-// --- Lifecycle ---
 onMounted(() => {
-    handleFilter() // Load data awal
+    handleFilter()
 })
 </script>

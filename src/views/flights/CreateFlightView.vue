@@ -86,12 +86,11 @@ const isLoading = ref(false)
 const selectedAirplaneCapacity = ref(0)
 
 const formInfo = ref({ airlineId: '', airplaneId: '' })
-// Diperbarui: Inisialisasi sbg string kosong untuk <input type="datetime-local">
 const formRoute = ref({ 
     originAirportCode: '', 
     destinationAirportCode: '', 
-    departureTime: '', // Akan menjadi 'YYYY-MM-DDTHH:mm'
-    arrivalTime: ''    // Akan menjadi 'YYYY-MM-DDTHH:mm'
+    departureTime: '',
+    arrivalTime: '' 
 })
 const formExtras = ref({ terminal: '', gate: '', baggageAllowance: 20, facilities: '' })
 const formClasses = ref<ClassFlightRequestDTO[]>([])
@@ -106,7 +105,6 @@ function handleCancel() {
 }
 
 function getAirportDetails(code: string): Omit<AirportDTO, 'code'> {
-    // ... (kode sama seperti sebelumnya)
     const airport = airportStore.airports.find(a => a.code === code)
     if (airport) {
         return { name: airport.name, city: airport.city, country: airport.country }
@@ -140,7 +138,6 @@ async function handleSubmit() {
         destinationAirportName: destDetails.name,
         destinationAirportCity: destDetails.city,
         destinationAirportCountry: destDetails.country,
-        // Diperbarui: Kirim string 'YYYY-MM-DDTHH:mm' langsung
         departureTime: formRoute.value.departureTime,
         arrivalTime: formRoute.value.arrivalTime,
         terminal: formExtras.value.terminal,

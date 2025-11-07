@@ -252,7 +252,6 @@ const bookingId = computed(() => route.params.id as string)
 // --- Computed ---
 const canEditOrCancel = computed(() => {
   if (!booking.value) return false
-  // Sesuai backend, hanya status 1 (Unpaid) dan 2 (Paid) yang bisa di-edit/cancel
   return booking.value.status === 1 || booking.value.status === 2
 })
 

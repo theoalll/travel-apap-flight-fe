@@ -107,12 +107,11 @@ const totalCapacity = computed(() => {
 // --- Methods ---
 function addClass() {
     localClasses.value.push({
-        // id: undefined, // Dihilangkan agar sesuai DTO
-        flightId: '', // Akan diisi oleh parent saat submit
+        flightId: '',
         classType: 'Economy',
-        seatCapacity: 50,
-        availableSeats: 50, // Default available = capacity
-        price: 500000
+        seatCapacity: 0,
+        availableSeats: 0,
+        price: 0
     })
 }
 

@@ -266,7 +266,7 @@ import type { PassengerResponseDTO } from '@/interfaces/passenger.interface'
 import type { BookingRequestDTO } from '@/interfaces/booking.interface'
 
 // Components
-import PassengerSelectionCard from '@/components/bookings/PassengerSelectionCard.vue' // <-- KOMPONEN BARU
+import PassengerSelectionCard from '@/components/bookings/PassengerSelectionCard.vue'
 import BookingFlightDetails from '@/components/bookings/BookingFlightDetails.vue'
 import BookingConfirmation from '@/components/bookings/BookingConfirmation.vue' 
 import { Button } from '@/components/ui/button'
@@ -275,9 +275,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, User, Users, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-vue-next'
-// Hapus Select, dll karena pindah ke PassengerSelectionCard
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Loader2, User, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-vue-next'
 
 
 // --- State & Router ---
@@ -295,15 +293,12 @@ const isBooking = ref(false)
 const departureFlight = ref<FlightResponseDTO | null>(null)
 const returnFlight = ref<FlightResponseDTO | null>(null)
 
-// --- Form State (Struktur Diubah) ---
+// --- Form State---
 const contactEmail = ref('')
 const contactPhone = ref('')
 const passengerCount = ref(1)
 
-// Berisi UUID penumpang, null jika belum dipilih
 const selectedPassengerIds = ref<(string | null)[]>(Array(1).fill(null))
-
-// State untuk assignment per penerbangan
 const departureAssignment = ref<{ classFlightId: number | null, seatAssignments: (number | null)[] }>({
   classFlightId: null,
   seatAssignments: Array(1).fill(null)
@@ -318,7 +313,6 @@ const allPassengersList = computed(() => passengerStore.passengers)
 const progressPercent = computed(() => (step.value === 1 ? 25 : 75))
 const isPageLoading = computed(() => isLoading.value || passengerStore.loading)
 
-// Cek apakah semua penumpang sudah dipilih
 const allPassengersSelected = computed(() => {
   if (selectedPassengerIds.value.length === 0) return false
   return selectedPassengerIds.value.every(id => id !== null)
@@ -332,7 +326,6 @@ const fullySelectedPassengers = computed((): PassengerResponseDTO[] => {
   })
 })
 
-
 // --- Watchers ---
 // Menyesuaikan array state saat jumlah penumpang berubah
 watch(passengerCount, (newCount, oldCount) => {
@@ -340,7 +333,6 @@ watch(passengerCount, (newCount, oldCount) => {
   const newDepSeats = Array(newCount).fill(null)
   const newRetSeats = Array(newCount).fill(null)
 
-  // Pertahankan data lama jika memungkinkan
   for (let i = 0; i < Math.min(newCount, oldCount); i++) {
     newSelectedIds[i] = selectedPassengerIds.value[i]
     newDepSeats[i] = departureAssignment.value.seatAssignments[i]

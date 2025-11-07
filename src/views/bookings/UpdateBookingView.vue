@@ -147,13 +147,6 @@ interface BookingState {
   classFlightId: number | null
   seatAssignments: (number | null)[]
 }
-const createDefaultBookingState = (count: number): BookingState => ({
-  classFlightId: null,
-  seatAssignments: Array.from({ length: count }, () => ({
-    passengerId: null,
-    seatId: null,
-  })),
-})
 
 // --- State & Router ---
 const route = useRoute()
@@ -173,7 +166,6 @@ const flight = ref<FlightResponseDTO | null>(null)
 // --- Form State ---
 const contactEmail = ref('')
 const contactPhone = ref('')
-// --- INISIALISASI DENGAN 0 AGAR KONSISTEN DENGAN ARRAY KOSONG ---
 const passengerCount = ref(0) 
 const selectedPassengerIds = ref<(string | null)[]>([])
 const departureAssignment = ref<BookingState>({
@@ -205,7 +197,6 @@ const totalPrice = computed(() => selectedClassPrice.value * passengerCount.valu
 
 // --- Watchers ---
 watch(passengerCount, (newCount, oldCount) => {
-  // Guard ini sekarang akan bekerja sesuai harapan
   if (isPageLoading.value) return 
 
   const newSelectedIds = Array(newCount).fill(null)
@@ -230,7 +221,7 @@ onMounted(async () => {
   }
 
   try {
-    // 1. Fetch data paralel
+    // 1. Fetch data
     const [bookingData, _] = await Promise.all([
       bookingStore.getBookingById(bookingId.value),
       passengerStore.fetchPassengers()
@@ -254,7 +245,7 @@ onMounted(async () => {
       return
     }
 
-    // 3. Populate Form (Tunda setting passengerCount.value)
+    // 3. Populate Form
     flight.value = flightData
     contactEmail.value = bookingData.contactEmail
     contactPhone.value = bookingData.contactPhone
@@ -295,7 +286,6 @@ onMounted(async () => {
 
     // 7. Tunggu watcher (yang di-queue) selesai
     await nextTick()
-    // Titik ini: Watcher telah berjalan, dan di-block oleh (isPageLoading.value === true)
 
   } catch (error: any) {
     toast.error(error.message || 'Failed to load booking data.')

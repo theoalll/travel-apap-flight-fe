@@ -158,7 +158,6 @@ import {
   DollarSign, Plane, PackageOpen
 } from 'lucide-vue-next'
 
-// Register Chart.js components
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 
 // --- State & Stores ---
@@ -192,7 +191,6 @@ const yearOptions = computed(() => {
 
 // --- Chart Data ---
 const chartData = computed(() => {
-  // Pengecekan ini memastikan kita tidak error jika stats.value null
   if (!stats.value || stats.value.topPerformanceFlight === 'No data') {
     return { labels: [], datasets: [] }
   }
@@ -232,18 +230,15 @@ const chartOptions = computed(() => ({
 
 // --- Methods ---
 async function handleGenerate() {
-  stats.value = null // Selalu reset stats ke null agar v-else/v-if ter-trigger
+  stats.value = null
   const result = await bookingStore.getStatistics(selectedMonth.value, selectedYear.value)
   if (result) {
     stats.value = result
   }
-  // Jika result null (karena error), stats.value akan tetap null
-  // dan v-else block akan tampil (Empty State)
 }
 
-// --- Lifecycle ---
 onMounted(() => {
-  handleGenerate() // Load data awal
+  handleGenerate()
 })
 
 // --- Helper Functions ---

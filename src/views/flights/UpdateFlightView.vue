@@ -62,7 +62,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useFlightStore } from '@/stores/flight.store'
 import { useClassFlightStore } from '@/stores/classFlight.store'
-import { useAirplaneStore } from '@/stores/airplane.store' // Import untuk fetch airplane
+import { useAirplaneStore } from '@/stores/airplane.store'
 import { toast } from 'vue-sonner'
 
 // Types
@@ -82,7 +82,7 @@ const router = useRouter()
 const route = useRoute()
 const flightStore = useFlightStore()
 const classFlightStore = useClassFlightStore()
-const airplaneStore = useAirplaneStore() // <-- Ditambahkan
+const airplaneStore = useAirplaneStore()
 
 const flightId = route.params.id as string
 
@@ -95,8 +95,8 @@ const formInfo = ref({ airlineId: '', airplaneId: '' , flightStatus: '', flightN
 const formRoute = ref({ 
     originAirportCode: '', 
     destinationAirportCode: '', 
-    departureTime: '', // YYYY-MM-DDTHH:mm
-    arrivalTime: '' // YYYY-MM-DDTHH:mm
+    departureTime: '',
+    arrivalTime: ''
 })
 const formExtras = ref({ terminal: '', gate: '', baggageAllowance: 0, facilities: '' })
 const formClasses = ref<any[]>([]) 
@@ -116,8 +116,6 @@ onMounted(async () => {
             flightNumber: flightData.flightNumber
         }
         
-        // Diperbarui: Potong string agar sesuai format datetime-local (YYYY-MM-DDTHH:mm)
-        // DTO backend (FlightResponseDTO) mengirim '2025-12-22T11:11:00'
         formRoute.value = {
             originAirportCode: flightData.originAirport.code,
             destinationAirportCode: flightData.destinationAirport.code,
@@ -132,8 +130,6 @@ onMounted(async () => {
             facilities: flightData.facilities,
         }
         
-        // Ambil data pesawat untuk mendapatkan kapasitas
-        // (Asumsi `fetchAirplanes` dengan filter mengembalikan 1 data)
         const planes = await airplaneStore.fetchAirplanes({ keyword: flightData.airplaneId, isActive: 'y' });
         if (planes && planes.length > 0) {
             selectedAirplaneCapacity.value = planes[0].seatCapacity;
@@ -141,7 +137,7 @@ onMounted(async () => {
 
         formClasses.value = flightData.classes.map(cls => ({ 
             ...cls, 
-            id: (cls as any).id || null, // Coba ambil ID jika ada
+            id: (cls as any).id || null,
             flightId: flightData.flightNumber 
         }));
         originalClasses.value = JSON.parse(JSON.stringify(formClasses.value));
@@ -170,7 +166,6 @@ async function handleSubmit() {
     // 1. Buat payload UpdateFlightDTO
     const flightPayload: UpdateFlightDTO = {
         id: flightId,
-        // Kirim string 'YYYY-MM-DDTHH:mm'
         departureTime: formRoute.value.departureTime,
         arrivalTime: formRoute.value.arrivalTime,
         terminal: formExtras.value.terminal,

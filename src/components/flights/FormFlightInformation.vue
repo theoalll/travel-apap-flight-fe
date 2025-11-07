@@ -129,14 +129,14 @@ const localFlightStatus = computed({
 const availableAirplanes = ref<AirplaneResponseDTO[]>([])
 
 // --- Watcher ---
-// fetch pesawat 'active' (y) untuk mode create,
-// dan fetch SEMUA pesawat (undefined) untuk mode update (agar pesawat yg dipilih muncul)
+// fetch pesawat 'active' (y) untuk create,
+// dan fetch SEMUA pesawat (undefined) untuk update (agar pesawat yg dipilih muncul)
 watch(localAirlineId, async (newAirlineId) => {
     if (newAirlineId) {
         availableAirplanes.value = [];
         const planes = await airplaneStore.fetchAirplanes({ 
             airline: newAirlineId, 
-            isActive: props.isUpdate ? undefined : 'y' // 'y' untuk create, semua untuk update
+            isActive: props.isUpdate ? undefined : 'y'
         });
         if (planes) {
             availableAirplanes.value = planes;

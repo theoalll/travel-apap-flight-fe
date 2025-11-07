@@ -164,21 +164,18 @@ const listTitle = computed(() => {
 })
 
 // --- Watchers ---
-// Menangani reset state saat ganti mode
+// reset state saat ganti mode
 watch(mode, (newMode) => {
     resetSelections()
     if (newMode === 'oneway') {
-        // Hapus filter return otomatis jika ada
         handleApplyFilters()
     }
 })
 
 // --- Data Fetching ---
 onMounted(() => {
-    // Fetch data untuk filter
     airlineStore.fetchAirlines()
     airportStore.fetchAirports()
-    // Fetch penerbangan awal
     handleApplyFilters()
 })
 
@@ -199,8 +196,6 @@ function isSelected(flight: FlightResponseDTO): boolean {
     return false
 }
 
-// --- Handler Aksi Kartu ---
-
 function handleViewDetail(id: string) {
     router.push(`/flight/${id}`)
 }
@@ -219,7 +214,6 @@ async function doCancelFlight() {
     isDeleting.value = true
     try {
         await flightStore.deleteFlight(selectedFlightId.value)
-        // Toast akan ditangani store, list akan update otomatis
         isConfirmOpen.value = false
         selectedFlightId.value = null
     } finally {
@@ -227,26 +221,20 @@ async function doCancelFlight() {
     }
 }
 
-// --- Handler Logika Booking ---
-
 function handleBookOneWay(flight: FlightResponseDTO) {
     router.push(`/bookings/create?flightId=${flight.flightNumber}`)
 }
 
 function handleSelectDeparture(flight: FlightResponseDTO) {
-    // Sesuai constraint
     selectedDeparture.value = flight
-    selectedReturn.value = null // Reset pilihan return
+    selectedReturn.value = null
     
-    // Otomatis set filter untuk return flight
     filters.value.originAirport = flight.destinationAirport.code
     filters.value.destinationAirport = flight.originAirport.code
     
-    // Panggil filter
     handleApplyFilters()
 }
 
-// --- FUNGSI DIPERBARUI ---
 function handleSelectReturn(flight: FlightResponseDTO) {
     // 1. Pastikan penerbangan keberangkatan ada
     if (!selectedDeparture.value) {
@@ -270,7 +258,6 @@ function handleSelectReturn(flight: FlightResponseDTO) {
     selectedReturn.value = flight
 }
 
-// --- FUNGSI DIPERBARUI ---
 function handleProceedToBooking() {
     // 1. Cek apakah kedua flight sudah dipilih
     if (!selectedDeparture.value || !selectedReturn.value) {
@@ -286,7 +273,6 @@ function handleProceedToBooking() {
         toast.error("Invalid Flight Combination", {
             description: "The selected return flight departs before the departure flight arrives. Please select a different return flight."
         });
-        // Kosongkan pilihan return yang tidak valid
         selectedReturn.value = null; 
         return;
     }

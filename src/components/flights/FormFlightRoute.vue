@@ -60,7 +60,7 @@ import type { AirportDTO } from '@/interfaces/helper/airport.interface'
 // Shadcn
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input' // <-- Import Input
+import { Input } from '@/components/ui/input'
 import ComboboxDropdown from './ComboBoxDropdown.vue' 
 import { MapPin } from 'lucide-vue-next'
 
@@ -69,8 +69,8 @@ const props = defineProps<{
     modelValue: {
         originAirportCode: string;
         destinationAirportCode: string;
-        departureTime: string; // Sekarang string YYYY-MM-DDTHH:mm
-        arrivalTime: string; // Sekarang string YYYY-MM-DDTHH:mm
+        departureTime: string;
+        arrivalTime: string;
     };
     isUpdate: boolean;
 }>()
@@ -81,8 +81,6 @@ const emit = defineEmits(['update:modelValue'])
 const airportStore = useAirportStore()
 
 // --- State ---
-// v-model sekarang langsung mem-bind string YYYY-MM-DDTHH:mm
-// Sesuai format <input type="datetime-local">
 const localForm = computed({
     get: () => props.modelValue,
     set: (value) => emit('update:modelValue', value)
@@ -96,7 +94,6 @@ const airportOptions = computed(() => {
     }))
 })
 
-// --- Lifecycle ---
 onMounted(() => {
     airportStore.fetchAirports();
 })

@@ -53,7 +53,7 @@ import { Separator } from '@/components/ui/separator'
 import ComboBoxDropdown from '@/components/flights/ComboBoxDropdown.vue'
 import { Users } from 'lucide-vue-next'
 
-// --- Props (v-model) ---
+// --- Props ---
 const props = defineProps({
     passengerCount: {
         type: Number,
@@ -69,7 +69,7 @@ const props = defineProps({
     }
 })
 
-// --- Emits (v-model) ---
+// --- Emits ---
 const emit = defineEmits(['update:passengerCount', 'update:selectedPassengerIds'])
 
 const localPassengerCount = computed({
@@ -82,25 +82,13 @@ const localSelectedPassengers = computed({
     set: (value) => emit('update:selectedPassengerIds', value)
 })
 
-// --- FUNGSI BARU UNTUK HANDLER ---
 function handlePassengerUpdate(index: number, newValue: string) {
-    // 1. Buat salinan array
     const newArray = [...localSelectedPassengers.value];
-    
-    // 2. Perbarui nilai di indeks.
-    // ComboBoxDropdown akan meng-emit string kosong ('') jika dikosongkan.
-    // Kita ubah '' menjadi null agar sesuai tipe data (string | null)[]
     newArray[index] = newValue || null; 
-    
-    // 3. Emit seluruh array baru ke parent
     emit('update:selectedPassengerIds', newArray);
 }
-// --- AKHIR FUNGSI BARU ---
-
 
 // --- Computed ---
-
-// Opsi penumpang (Combobox)
 const passengerOptions = (currentPassengerId: string | null) => {
     return availablePassengers(currentPassengerId).map(person => ({
         value: person.id,
@@ -110,7 +98,6 @@ const passengerOptions = (currentPassengerId: string | null) => {
 
 // Filter penumpang agar tidak bisa dipilih 2x
 const availablePassengers = (currentPassengerId: string | null) => {
-    // Penumpang yang sudah dipilih oleh orang lain di form ini
     const passengersTakenInForm = localSelectedPassengers.value
         .filter(id => id !== null && id !== currentPassengerId)
 

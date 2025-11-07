@@ -180,7 +180,7 @@ const quickActions = [
   {
     name: 'Manage Flights',
     description: 'Flight management and scheduling.',
-    href: '/flight/all', // Sesuai router.ts
+    href: '/flight/all',
     icon: markRaw(FileCog),
   },
   {

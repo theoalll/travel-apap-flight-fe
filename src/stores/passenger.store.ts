@@ -4,7 +4,6 @@ import { toast } from 'vue-sonner'
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface'
 import type { PassengerRequestDTO, PassengerResponseDTO } from '@/interfaces/passenger.interface'
 
-// Sesuai dengan @RequestMapping("/api/passenger") di PassengerController.java
 const basePassengerUrl = import.meta.env.VITE_API_URL + '/passenger';
 
 export const usePassengerStore = defineStore('passenger', {
@@ -14,10 +13,6 @@ export const usePassengerStore = defineStore('passenger', {
         error: null as string | null,
     }),
     actions: {
-        /**
-         * Fetch semua penumpang
-         * Maps to: GET /api/passenger/all
-         */
         async fetchPassengers() {
             this.loading = true
             this.error = null
@@ -39,10 +34,6 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
-        /**
-         * Membuat penumpang baru
-         * Maps to: POST /api/passenger/create
-         */
         async createPassenger(passengerData: PassengerRequestDTO) {
             this.loading = true
             this.error = null
@@ -66,10 +57,6 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
-        /**
-         * Update penumpang
-         * Maps to: PUT /api/passenger/update
-         */
         async updatePassenger(passengerData: PassengerRequestDTO) {
             this.loading = true
             this.error = null
@@ -94,10 +81,6 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
-        /**
-         * Hapus penumpang
-         * Maps to: DELETE /api/passenger/{id}/delete
-         */
         async deletePassenger(id: string) {
             this.loading = true
             this.error = null

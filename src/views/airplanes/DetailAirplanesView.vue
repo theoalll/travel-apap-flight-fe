@@ -173,10 +173,9 @@ onMounted(async () => {
   isLoading.value = true
   try {
     // 1. Fetch data pesawat
-    // Backend tidak punya getById, jadi kita filter via 'all'
     const airplanes = await airplaneStore.fetchAirplanes({ 
       keyword: airplaneId.value,
-      isActive: undefined // Cari active dan inactive
+      isActive: undefined
     })
     
     if (airplanes && airplanes.length > 0) {

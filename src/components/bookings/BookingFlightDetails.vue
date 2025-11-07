@@ -143,7 +143,6 @@ const localAssignment = computed({
 })
 
 // --- Watchers ---
-// Hanya reset kursi jika kelas *berubah* secara manual
 watch(() => localAssignment.value.classFlightId, (newClassId, oldClassId) => {
   if (newClassId !== oldClassId && oldClassId !== null) { 
       localAssignment.value.seatAssignments = Array(props.selectedPassengers.length).fill(null)
@@ -153,7 +152,6 @@ watch(() => localAssignment.value.classFlightId, (newClassId, oldClassId) => {
   }
 })
 
-// Sesuaikan ukuran array seatAssignments jika jumlah penumpang berubah
 watch(() => props.selectedPassengers.length, (newCount) => {
   const newSeats = Array(newCount).fill(null)
   localAssignment.value.seatAssignments.forEach((seatId, index) => {
@@ -166,7 +164,6 @@ watch(() => props.selectedPassengers.length, (newCount) => {
 
 
 // --- onMounted ---
-// Panggil fetchSeats() saat komponen dimuat JIKA classId sudah ada
 onMounted(() => {
   fetchSeats()
 })
@@ -179,15 +176,6 @@ async function fetchSeats() {
   isLoadingSeats.value = false
 }
 
-// --- Computed (LOGIKA DIPERBAIKI) ---
-
-/**
- * Menghasilkan daftar kursi yang valid untuk dropdown.
- * Aturan:
- * 1. Kursi harus di kelas yang dipilih.
- * 2. Kursi tidak boleh dipilih oleh penumpang LAIN di form ini.
- * 3. Kursi harus (A) belum dibooking ATAU (B) kursi ini adalah kursi yang saat ini dipegang oleh penumpang.
- */
 const availableSeatsForClass = (currentSeatId: number | null) => {
   const selectedClassId = localAssignment.value.classFlightId
   if (!selectedClassId) return []
@@ -211,7 +199,7 @@ const availableSeatsForClass = (currentSeatId: number | null) => {
   })
 }
 
-// Konversi data untuk ComboBox Kursi
+// convert data untuk ComboBox Kursi
 const seatOptions = (currentSeatId: number | null) => {
   return availableSeatsForClass(currentSeatId).map(seat => ({
     value: seat.id!.toString(),
