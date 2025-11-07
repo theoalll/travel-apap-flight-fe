@@ -33,7 +33,7 @@ export interface BookingResponseDTO {
 
 export interface BookingRequestDTO {
     id?: string;
-    flightId: string;
+    flightId?: string;
     classFlightId: number;
     passangerSeatList: PassengerSeatDTO[];
     contactEmail: string;

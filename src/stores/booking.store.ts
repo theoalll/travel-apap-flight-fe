@@ -115,19 +115,33 @@ export const useBookingStore = defineStore('booking', {
             this.error = null;
 
             try {
-                const response = await axios.post<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/update`, bookingData);
-                if (response.status === 201) {
-                    toast.success(response.data.message)
-                    await this.fetchBookings();
+                const response = await axios.put<CommonResponseInterface<BookingResponseDTO>>(
+                    `${baseBookingUrl}/${bookingData.id}/update`, 
+                    bookingData
+                );
+                
+                if (response.data && response.data.status === 201) {
+                    toast.success(response.data.message || 'Booking updated successfully!');
+                    const index = this.bookings.findIndex(b => b.id === bookingData.id);
+                    if (index !== -1) {
+                        this.bookings[index] = { ...this.bookings[index], ...response.data.data };
+                    }
                     return response.data.data;
-                }
-                else {
-                    toast.warning(response.data.message)
+                } else {
+                    toast.warning(response.data.message || 'Failed to update booking.');
+                    return null;
                 }
             }
-            catch (error) {
-                this.error = error instanceof Error ? error.message : 'Unknown error';
-                toast.error(`Error while updating booking: ${this.error}`);
+            catch (error: any) {
+                const serverMessage = error.response?.data?.message;
+                this.error = serverMessage || (error instanceof Error ? error.message : 'Unknown error');
+                
+                if (serverMessage) {
+                    toast.error("Update Failed", { description: serverMessage });
+                } else {
+                    toast.error(`Error while updating booking: ${this.error}`);
+                }
+                return null;
             } finally {
                 this.loading = false;
             }
