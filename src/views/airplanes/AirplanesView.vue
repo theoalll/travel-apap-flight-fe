@@ -142,14 +142,22 @@
                                     </TableCell>
                                     <TableCell>{{ formatDate(airplane.createdAt) }}</TableCell>
                                     <TableCell>
-                                        <div v-if="airplane.status === 'Active'" class="flex gap-1">
+                                        <div class="flex gap-1">
                                             <Button
+                                                v-if="airplane.status === 'Active'"
                                                 variant="ghost"
                                                 size="icon"
                                                 class="text-destructive hover:text-destructive"
                                                 @click="openDeleteModal(airplane.id)"
                                             >
                                                 <Trash2 class="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="default"
+                                                size="icon"
+                                                @click="handleDetail(airplane.id)"
+                                            >
+                                                <Eye class="h-4 w-4" />
                                             </Button>
                                         </div>
                                     </TableCell>
@@ -226,7 +234,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import VModal from '@/components/common/VModal.vue' // <-- NEW IMPORT
 
 // Icons
-import { Plane, Plus, RotateCw, Trash2, Loader2, AlertTriangle, Info } from 'lucide-vue-next' // <-- NEW ICONS
+import { Plane, Plus, RotateCw, Trash2, Loader2, AlertTriangle, Info, Eye } from 'lucide-vue-next' // <-- NEW ICONS
 
 const router = useRouter()
 const airplaneStore = useAirplaneStore()
@@ -307,6 +315,10 @@ function resetFilters() {
 function openDeleteModal(id: string) {
     selectedAirplaneId.value = id
     isConfirmOpen.value = true
+}
+
+function handleDetail(id: string) {
+    router.push('airplanes/' + id)
 }
 
 async function handleDeleteConfirm() {

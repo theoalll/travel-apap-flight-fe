@@ -11,6 +11,7 @@ import UpdateBookingView from '@/views/bookings/UpdateBookingView.vue';
 import StatisticsBookingView from '@/views/bookings/StatisticsBookingView.vue';
 import CreateBookingView from '@/views/bookings/CreateBookingView.vue';
 import DetailBookingView from '@/views/bookings/DetailBookingView.vue';
+import DetailAirplanesView from '@/views/airplanes/DetailAirplanesView.vue';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,6 +25,11 @@ export const router = createRouter({
       path: '/airplanes',
       name: 'airplanes',
       component: AirplanesView,
+    },
+    {
+      path: '/airplanes/:id',
+      name: 'detailAirplanes',
+      component: DetailAirplanesView,
     },
     {
       path: '/airplanes/create',
