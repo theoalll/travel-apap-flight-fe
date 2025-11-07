@@ -205,7 +205,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { useAirplaneStore } from '@/stores/airplane.store'
+import { useAirplaneStore, type AirplaneFilterParams } from '@/stores/airplane.store'
 import { useAirlineStore } from '@/stores/airline.store'
 import { toast } from 'vue-sonner'
 
@@ -257,19 +257,22 @@ async function fetchAirplanesData() {
 }
 
 async function handleFilter() {
-    const result = await airplaneStore.fetchAirplanes(
-        filters.value.status === 'all' ? undefined : filters.value.status,
-        filters.value.search || undefined,
-        filters.value.airlineId === 'all' ? undefined : filters.value.airlineId,
-        filters.value.model || undefined,
-        filters.value.year || undefined
-    )
+    // 1. Buat objek params yang benar
+    const params: AirplaneFilterParams = {
+        isActive: filters.value.status === 'all' ? undefined : filters.value.status,
+        keyword: filters.value.search || undefined,
+        airline: filters.value.airlineId === 'all' ? undefined : filters.value.airlineId,
+        model: filters.value.model || undefined,
+        year: filters.value.year ? String(filters.value.year) : undefined
+    }
+
+    // 2. Panggil fetchAirplanes dengan SATU objek params
+    const result = await airplaneStore.fetchAirplanes(params)
 
     if (result) {
         airplanes.value = result
     }
 }
-
 // fetch airline untuk dropdown
 async function fetchAirlinesData() {
     const result = await airlineStore.fetchAirlines()

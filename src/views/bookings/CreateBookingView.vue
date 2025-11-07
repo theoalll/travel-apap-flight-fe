@@ -21,6 +21,7 @@
     </div>
 
     <section v-else-if="step === 1 && !isPageLoading" class="space-y-8">
+      
       <Card class="rounded-2xl">
         <CardHeader>
           <CardTitle class="text-xl flex items-center gap-2">
@@ -40,47 +41,41 @@
         </CardContent>
       </Card>
 
-      <Card class="rounded-2xl">
-        <CardHeader>
-          <CardTitle class="text-xl flex items-center gap-2">
-            <Users class="h-5 w-5" />
-            Passenger Count
-          </CardTitle>
-        </CardHeader>
-        <CardContent class="max-w-xs">
-          <Label for="passengers">Number of Passengers (Max 10)</Label>
-          <Select v-model.number="passengerCount">
-            <SelectTrigger id="passengers">
-              <SelectValue placeholder="Select count" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="n in 10" :key="n" :value="n">{{ n }} Passenger(s)</SelectItem>
-            </SelectContent>
-          </Select>
-        </CardContent>
-      </Card>
-
-      <BookingFlightDetails
-        v-if="departureFlight"
-        title="Departure Flight Details"
-        :flight="departureFlight"
-        :passenger-count="passengerCount"
+      <PassengerSelectionCard
+        v-model:passengerCount="passengerCount"
+        v-model:selectedPassengerIds="selectedPassengerIds"
         :all-passengers-list="allPassengersList"
-        v-model="departureBookingState"
       />
 
-      <BookingFlightDetails
-        v-if="returnFlight"
-        title="Return Flight Details"
-        :flight="returnFlight"
-        :passenger-count="passengerCount"
-        :all-passengers-list="allPassengersList"
-        v-model="returnBookingState"
-      />
+      <div v-if="allPassengersSelected" class="space-y-8">
+        <BookingFlightDetails
+          v-if="departureFlight"
+          title="Departure Flight Details"
+          :flight="departureFlight"
+          :selected-passengers="fullySelectedPassengers"
+          v-model="departureAssignment"
+        />
+
+        <BookingFlightDetails
+          v-if="returnFlight"
+          title="Return Flight Details"
+          :flight="returnFlight"
+          :selected-passengers="fullySelectedPassengers"
+          v-model="returnAssignment"
+        />
+      </div>
+      <div v-else>
+          <Alert variant="default" class="rounded-lg">
+              <AlertTriangle class="h-4 w-4" />
+              <AlertDescription>
+                  Please select all passengers to proceed with seat assignment.
+              </AlertDescription>
+          </Alert>
+      </div>
 
       <footer class="flex justify-end gap-3 pt-4">
         <Button type="button" variant="outline" size="lg" @click="router.back()">Cancel</Button>
-        <Button type="button" size="lg" @click="goToStep2">
+        <Button type="button" size="lg" @click="goToStep2" :disabled="!allPassengersSelected">
           Next: Confirmation
           <ArrowRight class="h-4 w-4 ml-2" />
         </Button>
@@ -93,9 +88,9 @@
         :contact-phone="contactPhone"
         :departure-flight="departureFlight"
         :return-flight="returnFlight"
-        :departure-booking="departureBookingState"
-        :return-booking="returnBookingState"
-        :all-passengers-list="allPassengersList"
+        :selected-passengers="fullySelectedPassengers"
+        :departure-assignment="departureAssignment"
+        :return-assignment="returnAssignment"
       />
 
       <footer class="flex justify-between gap-3 pt-4">
@@ -121,93 +116,107 @@ import { toast } from 'vue-sonner'
 // Stores
 import { useFlightStore } from '@/stores/flight.store'
 import { useBookingStore } from '@/stores/booking.store'
-import { usePassengerStore } from '@/stores/passenger.store' // <-- IMPORT BARU
+import { usePassengerStore } from '@/stores/passenger.store'
 
 // Types
 import type { FlightResponseDTO } from '@/interfaces/flight.interface'
-// PassengerResponseDTO akan diambil dari computed
+import type { PassengerResponseDTO } from '@/interfaces/passenger.interface'
 import type { BookingRequestDTO } from '@/interfaces/booking.interface'
 
 // Components
+import PassengerSelectionCard from '@/components/bookings/PassengerSelectionCard.vue' // <-- KOMPONEN BARU
 import BookingFlightDetails from '@/components/bookings/BookingFlightDetails.vue'
 import BookingConfirmation from '@/components/bookings/BookingConfirmation.vue' 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Progress } from '@/components/ui/progress'
-import { Loader2, User, Users, ArrowRight, ArrowLeft } from 'lucide-vue-next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Loader2, User, Users, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-vue-next'
+// Hapus Select, dll karena pindah ke PassengerSelectionCard
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+
 
 // --- State & Router ---
 const route = useRoute()
 const router = useRouter()
 const flightStore = useFlightStore()
 const bookingStore = useBookingStore()
-const passengerStore = usePassengerStore() // <-- INSTANSIASI STORE BARU
+const passengerStore = usePassengerStore()
 
 const step = ref(1)
-const isLoading = ref(true) // Ini untuk loading flight
+const isLoading = ref(true)
 const isBooking = ref(false)
 
 // --- Flight Data ---
-const departureFlightId = ref<string | null>(null)
-const returnFlightId = ref<string | null>(null)
 const departureFlight = ref<FlightResponseDTO | null>(null)
 const returnFlight = ref<FlightResponseDTO | null>(null)
 
-// --- Form State ---
+// --- Form State (Struktur Diubah) ---
 const contactEmail = ref('')
 const contactPhone = ref('')
 const passengerCount = ref(1)
 
-// --- MOCK PASSENGER DATA (DIHAPUS) ---
-// const allPassengersList = ref<PassengerResponseDTO[]>([...])
+// Berisi UUID penumpang, null jika belum dipilih
+const selectedPassengerIds = ref<(string | null)[]>(Array(1).fill(null))
 
-// --- PENGGANTI MOCK: Gunakan computed dari store ---
-const allPassengersList = computed(() => passengerStore.passengers)
-
-// --- Booking State ---
-interface PassengerSelection {
-  passengerId: string | null
-  seatId: number | null
-}
-interface BookingState {
-  classFlightId: number | null
-  passengerSelections: PassengerSelection[]
-}
-
-const createDefaultBookingState = (count: number): BookingState => ({
+// State untuk assignment per penerbangan
+const departureAssignment = ref<{ classFlightId: number | null, seatAssignments: (number | null)[] }>({
   classFlightId: null,
-  passengerSelections: Array.from({ length: count }, () => ({
-    passengerId: null,
-    seatId: null,
-  })),
+  seatAssignments: Array(1).fill(null)
+})
+const returnAssignment = ref<{ classFlightId: number | null, seatAssignments: (number | null)[] }>({
+  classFlightId: null,
+  seatAssignments: Array(1).fill(null)
 })
 
-const departureBookingState = ref<BookingState>(createDefaultBookingState(1))
-const returnBookingState = ref<BookingState>(createDefaultBookingState(1))
-
 // --- Computed ---
+const allPassengersList = computed(() => passengerStore.passengers)
 const progressPercent = computed(() => (step.value === 1 ? 25 : 75))
-
-// --- BUAT COMPUTED BARU UNTUK LOADING GABUNGAN ---
 const isPageLoading = computed(() => isLoading.value || passengerStore.loading)
+
+// Cek apakah semua penumpang sudah dipilih
+const allPassengersSelected = computed(() => {
+  if (selectedPassengerIds.value.length === 0) return false
+  return selectedPassengerIds.value.every(id => id !== null)
+})
+
+// Mengambil objek penuh penumpang yang dipilih
+const fullySelectedPassengers = computed((): PassengerResponseDTO[] => {
+  if (!allPassengersSelected.value) return []
+  return selectedPassengerIds.value.map(id => {
+    return allPassengersList.value.find(p => p.id === id)!
+  })
+})
 
 
 // --- Watchers ---
-watch(passengerCount, (newCount) => {
-  departureBookingState.value = createDefaultBookingState(newCount)
-  if (returnFlight.value) {
-    returnBookingState.value = createDefaultBookingState(newCount)
+// Menyesuaikan array state saat jumlah penumpang berubah
+watch(passengerCount, (newCount, oldCount) => {
+  const newSelectedIds = Array(newCount).fill(null)
+  const newDepSeats = Array(newCount).fill(null)
+  const newRetSeats = Array(newCount).fill(null)
+
+  // Pertahankan data lama jika memungkinkan
+  for (let i = 0; i < Math.min(newCount, oldCount); i++) {
+    newSelectedIds[i] = selectedPassengerIds.value[i]
+    newDepSeats[i] = departureAssignment.value.seatAssignments[i]
+    newRetSeats[i] = returnAssignment.value.seatAssignments[i]
+  }
+
+  selectedPassengerIds.value = newSelectedIds
+  departureAssignment.value.seatAssignments = newDepSeats
+  if(returnFlight.value) {
+    returnAssignment.value.seatAssignments = newRetSeats
   }
 })
 
 // --- Lifecycle ---
 onMounted(async () => {
-  isLoading.value = true // Mulai loading
+  isLoading.value = true
   
-  // 1. Ambil data penumpang (paralel)
+  // 1. Ambil data penumpang
   try {
     await passengerStore.fetchPassengers()
   } catch (err) {
@@ -215,25 +224,25 @@ onMounted(async () => {
   }
 
   // 2. Ambil data flight
-  departureFlightId.value = route.query.flightId as string | null ?? route.query.departureFlightId as string | null
-  returnFlightId.value = route.query.returnFlightId as string | null
+  const departureFlightId = route.query.flightId as string | null ?? route.query.departureFlightId as string | null
+  const returnFlightId = route.query.returnFlightId as string | null
 
-  if (!departureFlightId.value) {
+  if (!departureFlightId) {
     toast.error('No flight selected.')
     router.push('/flight/all')
     return
   }
 
   try {
-    const depFlight = await flightStore.getFlightById(departureFlightId.value)
+    const depFlight = await flightStore.getFlightById(departureFlightId)
     if (depFlight) {
       departureFlight.value = depFlight
     } else {
       throw new Error('Departure flight not found.')
     }
 
-    if (returnFlightId.value) {
-      const retFlight = await flightStore.getFlightById(returnFlightId.value)
+    if (returnFlightId) {
+      const retFlight = await flightStore.getFlightById(returnFlightId)
       if (retFlight) {
         returnFlight.value = retFlight
       } else {
@@ -244,51 +253,46 @@ onMounted(async () => {
     toast.error(error.message || 'Failed to load flight data.')
     router.push('/flight/all')
   } finally {
-    isLoading.value = false // Selesai loading flight
+    isLoading.value = false
   }
 })
 
 // --- Methods ---
+
+// Validasi sebelum ke Step 2
 function validateStep1(): boolean {
   if (!contactEmail.value || !contactPhone.value) {
     toast.error('Please fill in contact information.')
     return false
   }
+  if (!allPassengersSelected.value) {
+    toast.error('Please select all passengers.')
+    return false
+  }
   
-  const validateBooking = (state: BookingState, flightName: string): boolean => {
-    if (!state.classFlightId) {
-      toast.error(`Please select a flight class for ${flightName}.`)
-      return false
-    }
-    for (let i = 0; i < state.passengerSelections.length; i++) {
-      const pax = state.passengerSelections[i]
-      if (!pax.passengerId) {
-        toast.error(`Please select Passenger ${i + 1} for ${flightName}.`)
-        return false
-      }
-      if (!pax.seatId) {
-        toast.error(`Please select a seat for Passenger ${i + 1} (${flightName}).`)
-        return false
-      }
-    }
-    // Cek duplikat passenger
-    const passengerIds = state.passengerSelections.map(p => p.passengerId)
-    if (new Set(passengerIds).size !== passengerIds.length) {
-      toast.error(`Duplicate passenger selection detected for ${flightName}.`)
-      return false
-    }
-    // Cek duplikat seat
-    const seatIds = state.passengerSelections.map(p => p.seatId)
-    if (new Set(seatIds).size !== seatIds.length) {
-      toast.error(`Duplicate seat selection detected for ${flightName}.`)
-      return false
-    }
-    return true
+  // Validasi assignment departure
+  const dep = departureAssignment.value
+  if (!dep.classFlightId) {
+    toast.error('Please select a class for the departure flight.')
+    return false
+  }
+  if (dep.seatAssignments.some(seat => seat === null)) {
+    toast.error('Please select seats for all passengers on the departure flight.')
+    return false
   }
 
-  if (!validateBooking(departureBookingState.value, 'Departure Flight')) return false
-  if (returnFlight.value && !validateBooking(returnBookingState.value, 'Return Flight')) return false
-
+  // Validasi assignment return (jika ada)
+  if (returnFlight.value) {
+    const ret = returnAssignment.value
+    if (!ret.classFlightId) {
+      toast.error('Please select a class for the return flight.')
+      return false
+    }
+    if (ret.seatAssignments.some(seat => seat === null)) {
+      toast.error('Please select seats for all passengers on the return flight.')
+      return false
+    }
+  }
   return true
 }
 
@@ -299,25 +303,43 @@ function goToStep2() {
   }
 }
 
+// Membuat payload untuk 1 booking
+function createPayload(
+  flightId: string, 
+  assignment: { classFlightId: number | null, seatAssignments: (number | null)[] }
+): BookingRequestDTO {
+  return {
+    flightId: flightId,
+    classFlightId: assignment.classFlightId!,
+    contactEmail: contactEmail.value,
+    contactPhone: contactPhone.value,
+    passengerCount: passengerCount.value,
+    passangerSeatList: selectedPassengerIds.value.map((paxId, index) => ({
+      passengerId: paxId!,
+      seatId: assignment.seatAssignments[index]!
+    }))
+  }
+}
+
 async function handleSubmitBooking() {
   if (isBooking.value) return
+  if (!validateStep1()) return // Validasi ulang
   isBooking.value = true
   
   try {
-    // 1. Create Departure Booking
-    const depPayload = createPayload(departureBookingState.value, departureFlight.value!.flightNumber)
+    // 1. Buat Booking Keberangkatan
+    const depPayload = createPayload(departureFlight.value!.flightNumber, departureAssignment.value)
     const depResult = await bookingStore.createBooking(depPayload)
     if (!depResult) {
       throw new Error('Failed to create departure booking.')
     }
     toast.success(`Booking ${depResult.id} created successfully!`)
 
-    // 2. Create Return Booking (if exists)
+    // 2. Buat Booking Pulang (jika ada)
     if (returnFlight.value) {
-      const retPayload = createPayload(returnBookingState.value, returnFlight.value!.flightNumber)
+      const retPayload = createPayload(returnFlight.value!.flightNumber, returnAssignment.value)
       const retResult = await bookingStore.createBooking(retPayload)
       if (!retResult) {
-        // Handle partial success? (e.g., delete departure booking)
         throw new Error('Failed to create return booking.')
       }
       toast.success(`Booking ${retResult.id} created successfully!`)
@@ -327,24 +349,11 @@ async function handleSubmitBooking() {
     await new Promise(r => setTimeout(r, 1000))
     router.push('/bookings')
 
-  } catch (error: any) {
+  } catch (error: any)
+ {
     toast.error(error.message || 'An error occurred during booking.')
   } finally {
     isBooking.value = false
-  }
-}
-
-function createPayload(state: BookingState, flightId: string): BookingRequestDTO {
-  return {
-    flightId: flightId,
-    classFlightId: state.classFlightId!,
-    contactEmail: contactEmail.value,
-    contactPhone: contactPhone.value,
-    passengerCount: passengerCount.value,
-    passangerSeatList: state.passengerSelections.map(p => ({
-      passengerId: p.passengerId!,
-      seatId: p.seatId!,
-    })),
   }
 }
 </script>

@@ -20,9 +20,10 @@
       </CardContent>
     </Card>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      
-      <Card v-if="departureFlight && departureBooking" class="rounded-2xl">
+    <div
+      :class="['grid gap-6', (departureFlight && returnFlight) ? 'lg:grid-cols-2' : 'lg:grid-cols-1']"
+    >
+      <Card v-if="departureFlight" class="rounded-2xl">
         <CardHeader>
           <CardTitle class="text-xl flex items-center gap-2">
             <Plane class="h-5 w-5" />
@@ -33,22 +34,13 @@
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-3 text-sm">
-          <div>
-            <Label class="text-muted-foreground">Flight</Label>
-            <p class="font-semibold">{{ departureFlight.flightNumber }}</p>
-          </div>
-          <div>
-            <Label class="text-muted-foreground">Departure</Label>
-            <p class="font-semibold">{{ formatDate(departureFlight.departureTime) }}</p>
-          </div>
-          <div>
-            <Label class="text-muted-foreground">Selected Class</Label>
-            <p class="font-semibold">{{ departureClass?.classType || 'N/A' }}</p>
-          </div>
+          <div><Label class="text-muted-foreground">Flight</Label><p class="font-semibold">{{ departureFlight.flightNumber }}</p></div>
+          <div><Label class="text-muted-foreground">Departure</Label><p class="font-semibold">{{ formatDate(departureFlight.departureTime) }}</p></div>
+          <div><Label class="text-muted-foreground">Selected Class</Label><p class="font-semibold">{{ departureClass?.classType || 'N/A' }}</p></div>
         </CardContent>
       </Card>
 
-      <Card v-if="returnFlight && returnBooking" class="rounded-2xl">
+      <Card v-if="returnFlight" class="rounded-2xl">
         <CardHeader>
           <CardTitle class="text-xl flex items-center gap-2">
             <PlaneLanding class="h-5 w-5" />
@@ -59,18 +51,9 @@
           </CardDescription>
         </CardHeader>
         <CardContent class="space-y-3 text-sm">
-          <div>
-            <Label class="text-muted-foreground">Flight</Label>
-            <p class="font-semibold">{{ returnFlight.flightNumber }}</p>
-          </div>
-          <div>
-            <Label class="text-muted-foreground">Departure</Label>
-            <p class="font-semibold">{{ formatDate(returnFlight.departureTime) }}</p>
-          </div>
-          <div>
-            <Label class="text-muted-foreground">Selected Class</Label>
-            <p class="font-semibold">{{ returnClass?.classType || 'N/A' }}</p>
-          </div>
+          <div><Label class="text-muted-foreground">Flight</Label><p class="font-semibold">{{ returnFlight.flightNumber }}</p></div>
+          <div><Label class="text-muted-foreground">Departure</Label><p class="font-semibold">{{ formatDate(returnFlight.departureTime) }}</p></div>
+          <div><Label class="text-muted-foreground">Selected Class</Label><p class="font-semibold">{{ returnClass?.classType || 'N/A' }}</p></div>
         </CardContent>
       </Card>
     </div>
@@ -79,24 +62,24 @@
       <CardHeader>
         <CardTitle class="text-xl flex items-center gap-2">
           <Users class="h-5 w-5" />
-          Passenger List ({{ passengerCount }} person)
+          Passenger List ({{ selectedPassengers.length }} person)
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div class="divide-y">
           <div
-            v-for="(pax, index) in departureBooking.passengerSelections"
-            :key="pax.passengerId ?? `pax-${index}`"
+            v-for="(passenger, index) in selectedPassengers"
+            :key="passenger.id"
             class="py-3"
             >
             <p class="text-base font-semibold">
-              Passenger {{ index + 1 }}: {{ getPassengerName(pax.passengerId) }}
+              Passenger {{ index + 1 }}: {{ passenger.fullName }}
             </p>
             <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <span>Passport: {{ getPassengerPassport(pax.passengerId) }}</span>
-              <span>Dep. Seat ID: {{ pax.seatId }}</span>
-              <span v-if="returnBooking">
-                Return Seat ID: {{ returnBooking.passengerSelections[index]?.seatId }}
+              <span>Passport: {{ passenger.idPassport }}</span>
+              <span>Dep. Seat ID: {{ departureAssignment.seatAssignments[index] }}</span>
+              <span v-if="returnFlight">
+                Return Seat ID: {{ returnAssignment.seatAssignments[index] }}
               </span>
             </div>
           </div>
@@ -147,86 +130,44 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { User, Users, Plane, PlaneLanding, CreditCard } from 'lucide-vue-next'
 
-// --- Interface for v-model (diterima dari parent) ---
-interface PassengerSelection {
-  passengerId: string | null
-  seatId: number | null
-}
-interface BookingState {
+// --- Interface untuk Props ---
+interface FlightAssignmentState {
   classFlightId: number | null
-  passengerSelections: PassengerSelection[]
+  seatAssignments: (number | null)[]
 }
 
-// --- Props ---
+// --- Props (Struktur diubah) ---
 const props = defineProps({
-  contactEmail: {
-    type: String,
-    required: true
-  },
-  contactPhone: {
-    type: String,
-    required: true
-  },
-  departureFlight: {
-    type: Object as PropType<FlightResponseDTO | null>,
-    default: null
-  },
-  returnFlight: {
-    type: Object as PropType<FlightResponseDTO | null>,
-    default: null
-  },
-  departureBooking: {
-    type: Object as PropType<BookingState>,
-    required: true
-  },
-  returnBooking: {
-    type: Object as PropType<BookingState>,
-    required: true
-  },
-  allPassengersList: {
-    type: Array as PropType<PassengerResponseDTO[]>,
-    required: true
-  }
+  contactEmail: { type: String, required: true },
+  contactPhone: { type: String, required: true },
+  departureFlight: { type: Object as PropType<FlightResponseDTO | null>, default: null },
+  returnFlight: { type: Object as PropType<FlightResponseDTO | null>, default: null },
+  selectedPassengers: { type: Array as PropType<PassengerResponseDTO[]>, required: true },
+  departureAssignment: { type: Object as PropType<FlightAssignmentState>, required: true },
+  returnAssignment: { type: Object as PropType<FlightAssignmentState>, required: true }
 })
 
 // --- Computed ---
-const passengerCount = computed(() => props.departureBooking.passengerSelections.length)
+const passengerCount = computed(() => props.selectedPassengers.length)
 
 // Mendapatkan detail kelas yang dipilih
 const departureClass = computed(() => {
   return props.departureFlight?.classes.find(
-    cls => cls.id === props.departureBooking.classFlightId
+    cls => cls.id === props.departureAssignment.classFlightId
   )
 })
 const returnClass = computed(() => {
   return props.returnFlight?.classes.find(
-    cls => cls.id === props.returnBooking.classFlightId
+    cls => cls.id === props.returnAssignment.classFlightId
   )
 })
 
 // Kalkulasi Harga
-const departureTotal = computed(() => {
-  return (departureClass.value?.price || 0) * passengerCount.value
-})
-const returnTotal = computed(() => {
-  if (!props.returnFlight) return 0
-  return (returnClass.value?.price || 0) * passengerCount.value
-})
-const grandTotal = computed(() => {
-  return departureTotal.value + returnTotal.value
-})
+const departureTotal = computed(() => (departureClass.value?.price || 0) * passengerCount.value)
+const returnTotal = computed(() => (returnClass.value?.price || 0) * passengerCount.value)
+const grandTotal = computed(() => departureTotal.value + returnTotal.value)
 
 // --- Helper Functions ---
-function getPassengerName(passengerId: string | null) {
-  if (!passengerId) return 'N/A'
-  return props.allPassengersList.find(p => p.id === passengerId)?.fullName || 'Unknown'
-}
-
-function getPassengerPassport(passengerId: string | null) {
-  if (!passengerId) return 'N/A'
-  return props.allPassengersList.find(p => p.id === passengerId)?.idPassport || 'Unknown'
-}
-
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -238,11 +179,7 @@ function formatCurrency(value: number) {
 function formatDate(dateString: string) {
     if (!dateString) return 'N/A'
     return new Date(dateString).toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     })
 }
 </script>
