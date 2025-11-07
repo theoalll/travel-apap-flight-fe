@@ -51,6 +51,28 @@ export const useAirplaneStore = defineStore('airplane', {
                 this.loading = false;
             }
         },
+        async reviveAirplane(id: string) {
+            this.loading = true;
+            this.error = null;
+
+            try {
+                const response = await axios.put<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/revive/${id}`);
+                if (response.status === 201) {
+                    this.airplanes.push(response.data.data);
+                    toast.success(response.data.message)
+                    return response.data.data;
+                }
+                else {
+                    toast.warning(response.data.message)
+                }
+            }
+            catch (error) {
+                this.error = error instanceof Error ? error.message : 'Unknown error';
+                toast.error(`Error while reviving airplane: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
         async createAirplane(airplaneData: AirplaneRequestDTO) {
             this.loading = true;
             this.error = null;

@@ -144,6 +144,14 @@
                                     <TableCell>
                                         <div class="flex gap-1">
                                             <Button
+                                                v-if="airplane.status === 'Inactive'"
+                                                variant="outline"
+                                                size="icon"
+                                                @click="revive(airplane.id)"
+                                            >
+                                                <Plane class="h-4 w-4" />
+                                            </Button>
+                                            <Button
                                                 v-if="airplane.status === 'Active'"
                                                 variant="ghost"
                                                 size="icon"
@@ -319,6 +327,11 @@ function openDeleteModal(id: string) {
 
 function handleDetail(id: string) {
     router.push('airplanes/' + id)
+}
+
+async function revive(id: string) {
+    await airplaneStore.reviveAirplane(id);
+    await fetchAirplanesData();
 }
 
 async function handleDeleteConfirm() {
