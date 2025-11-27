@@ -239,6 +239,12 @@ function handleViewAll() {
 
 function handleRegisterAnother() {
     isSuccessModalOpen.value = false;
+    formData.value = {
+        airlineId: '',
+        model: '',
+        seatCapacity: 0,
+        manufactureYear: new Date().getFullYear()
+    };
 }
 
 onMounted(() => {

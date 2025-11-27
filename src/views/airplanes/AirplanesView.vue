@@ -105,6 +105,7 @@
                                 <TableHead class="text-center">Year</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Created At</TableHead>
+                                <TableHead>Updated At</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -122,7 +123,7 @@
                             
                             <template v-else-if="airplanes.length === 0">
                                 <TableRow>
-                                    <TableCell :colspan="8" class="h-24 text-center">
+                                    <TableCell :colspan="9" class="h-24 text-center">
                                         No airplanes found.
                                     </TableCell>
                                 </TableRow>
@@ -141,6 +142,7 @@
                                         </Badge>
                                     </TableCell>
                                     <TableCell>{{ formatDate(airplane.createdAt) }}</TableCell>
+                                    <TableCell>{{ formatDate(airplane.updatedAt) }}</TableCell>
                                     <TableCell>
                                         <div class="flex gap-1">
                                             <Button

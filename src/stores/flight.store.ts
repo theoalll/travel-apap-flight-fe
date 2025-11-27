@@ -12,7 +12,7 @@ export interface FlightFilterParams {
     destinationAirport?: string;
     airline?: string;
     status?: string;
-    isInactive?: string;
+    isInactive?: boolean;
     keyword?: string;
 }
 
@@ -33,12 +33,18 @@ export const useFlightStore = defineStore('flight', {
                 if (params.destinationAirport) queryParams.append('destinationAirport', params.destinationAirport);
                 if (params.airline) queryParams.append('airline', params.airline);
                 if (params.status) queryParams.append('status', params.status);
-                if (params.isInactive) queryParams.append('isInactive', 'true');
                 if (params.keyword) queryParams.append('keyword', params.keyword);
                 
-                if (params.isInactive === undefined || params.isInactive === "false") {
-                    queryParams.append('isInactive', 'false');
+                if (params.isInactive === undefined) {
+                } else if (params.isInactive === true) {
+                    queryParams.append('isInactive', 'true');
                 }
+
+                if (params.status === '5') {
+                    queryParams.append('isInactive', 'true');
+                }
+
+                console.log(queryParams.toString());
 
                 const response = await backendApi.get<CommonResponseInterface<FlightResponseDTO[]>>(`${baseFlightUrl}/all?${queryParams.toString()}`);
                 
