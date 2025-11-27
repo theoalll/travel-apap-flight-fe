@@ -72,7 +72,7 @@
             </Button>
             
             <Button 
-                v-if="mode === 'roundtrip' && !isReturnJourney && canBook" 
+                v-if="mode === 'roundtrip' && isDepartureJourney && canBook" 
                 size="sm"
                 :variant="isSelected ? 'default' : 'outline'"
                 class="bg-blue-600 hover:bg-blue-700"
@@ -132,6 +132,10 @@ const props = defineProps({
         default: false
     },
     isReturnJourney: {
+        type: Boolean,
+        default: false
+    },
+    isDepartureJourney: {
         type: Boolean,
         default: false
     }

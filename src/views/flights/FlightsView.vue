@@ -60,6 +60,7 @@
                     :flight="flight"
                     :mode="mode"
                     :is-return-journey="isReturnJourney"
+                    :is-departure-journey="isDepartureJourney"
                     :is-selected="isSelected(flight)"
                     @view-detail="handleViewDetail(flight.flightNumber)"
                     @update="handleUpdate(flight.flightNumber)"
@@ -155,7 +156,8 @@ const isDeleting = ref(false)
 const selectedFlightId = ref<string | null>(null)
 
 // --- Computed ---
-const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null)
+const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null && selectedDeparture.value.originAirport.code === filters.value.destinationAirport && selectedDeparture.value.destinationAirport.code === filters.value.originAirport)
+const isDepartureJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value == null)
 
 const listTitle = computed(() => {
     if (mode.value === 'roundtrip') {
