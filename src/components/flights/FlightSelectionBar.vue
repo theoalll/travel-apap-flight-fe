@@ -6,7 +6,8 @@
                     <PlaneTakeoff class="h-6 w-6 text-primary" />
                     <div>
                         <Label class="text-xs">Departure</Label>
-                        <p class="font-semibold">{{ departureFlight?.flightNumber }}</p>
+                        <p v-if="departureFlight" class="font-semibold">{{ departureFlight.flightNumber }}</p>
+                        <p v-else class="text-muted-foreground font-medium">Please select a departure flight</p>
                     </div>
                 </div>
                 

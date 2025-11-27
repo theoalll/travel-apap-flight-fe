@@ -31,7 +31,7 @@
             />
 
             <FlightSelectionBar
-                v-if="mode === 'roundtrip' && selectedDeparture"
+                v-if="mode === 'roundtrip'"
                 :departure-flight="selectedDeparture"
                 :return-flight="selectedReturn"
                 @proceed="handleProceedToBooking"
