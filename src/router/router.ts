@@ -99,5 +99,15 @@ export const router = createRouter({
       name: 'bill',
       component: BillsView,
     },
+    {
+      path: '/bill',
+      name: 'bill',
+      component: BillsView,
+    },
+    {
+      path: '/bill/:id',
+      name: 'detailBill',
+      component: () => import('@/views/bills/DetailBillView.vue'),
+    },
   ],
 });

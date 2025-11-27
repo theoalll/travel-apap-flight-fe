@@ -186,7 +186,7 @@
                                 </Button>
 
                                 <Button size="sm" variant="secondary" asChild>
-                                    <RouterLink :to="`/bills/${bill.id}`">
+                                    <RouterLink :to="`/bill/${bill.id}`">
                                         Detail
                                         <ArrowRight class="h-3 w-3 ml-1" />
                                     </RouterLink>
