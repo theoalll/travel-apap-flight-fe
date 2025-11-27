@@ -187,7 +187,7 @@ onMounted(async () => {
     }
 
     // 2. Fetch data penerbangan
-    const allFlights = await flightStore.fetchFlights({ isInactive: "false" })
+    const allFlights = await flightStore.fetchFlights({ isInactive: false })
     if (allFlights) {
       relatedFlights.value = allFlights.filter(f => f.airplaneId === airplaneId.value)
     }
