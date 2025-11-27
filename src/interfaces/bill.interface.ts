@@ -1,7 +1,7 @@
 export interface BillResponseDTO {
     id: string;
     customerId: string;
-    serviceName: string; // 'Flight', 'Accommodation', etc.
+    serviceName: string; 
     serviceReferenceId: string;
     description: string;
     amount: number;
@@ -17,9 +17,12 @@ export interface BillResponseDTO {
 }
 
 export interface BillFilterParams {
-    status?: number; // 0 or 1
+    status?: number; // 0, 1
     serviceName?: string;
-    // Khusus Customer
-    sortBy?: string; // 'createdDate', 'amount'
-    sortDirection?: string; // 'asc', 'desc'
+    customerId?: string; // Filter khusus Admin/Provider
+    keyword?: string; // General search
+    
+    // Sorting (Khusus Customer)
+    sortBy?: 'createdDate' | 'serviceName' | 'amount'; 
+    sortDirection?: 'asc' | 'desc';
 }

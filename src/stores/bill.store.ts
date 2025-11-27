@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner'
-import axios from 'axios'
 import backendApi from '@/api/backend.api'
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface'
 import type { BillResponseDTO, BillFilterParams } from '@/interfaces/bill.interface'
@@ -11,6 +10,7 @@ const baseBillUrl = import.meta.env.VITE_API_URL + '/bill'
 export const useBillStore = defineStore('bill', {
     state: () => ({
         bills: [] as BillResponseDTO[],
+        currentBill: null as BillResponseDTO | null, // Untuk detail page
         loading: false,
         error: null as string | null,
     }),
@@ -25,13 +25,13 @@ export const useBillStore = defineStore('bill', {
                 let response;
                 const queryParams = new URLSearchParams()
 
+                // Common params
                 if (params.status !== undefined && params.status !== -1) {
                     queryParams.append('status', params.status.toString())
                 }
 
-                // LOGIC: Endpoint berbeda untuk Customer vs Admin/Vendor
                 if (role === 'CUSTOMER') {
-                    // Endpoint: /api/bill/customer
+                    // --- CUSTOMER LOGIC ---
                     if (params.sortBy) queryParams.append('sortBy', params.sortBy)
                     if (params.sortDirection) queryParams.append('sortDirection', params.sortDirection)
                     
@@ -39,10 +39,16 @@ export const useBillStore = defineStore('bill', {
                         `${baseBillUrl}/customer?${queryParams.toString()}`
                     )
                 } else {
-                    // Endpoint: /api/bill (Admin/Vendor)
+                    // --- ADMIN & PROVIDER LOGIC ---
+                    // Filter by Customer ID
+                    if (params.customerId) {
+                        queryParams.append('customerId', params.customerId)
+                    }
+                    // Filter by Service Name (Superadmin only usually, provider filtered by BE logic)
                     if (params.serviceName && params.serviceName !== 'all') {
                         queryParams.append('serviceName', params.serviceName)
                     }
+
                     response = await backendApi.get<CommonResponseInterface<BillResponseDTO[]>>(
                         `${baseBillUrl}?${queryParams.toString()}`
                     )
@@ -52,19 +58,38 @@ export const useBillStore = defineStore('bill', {
                     this.bills = response.data.data
                 } else {
                     this.bills = []
-                    // Backend terkadang return 404 jika kosong, jangan anggap error fatal
+                    // Graceful handling for 404/Empty
                     if(response.data.status !== 404) {
-                        toast.warning(response.data.message || 'No bills found.')
+                        toast.info(response.data.message || 'No bills found.')
                     }
                 }
             } catch (error: any) {
-                // Handle 404 gracefully (Data kosong)
-                if (error.response && error.response.status === 404) {
+                // Error Handling & Feedback Message
+                if (error.response?.status === 404) {
                     this.bills = []
                 } else {
-                    this.error = error.message || 'Unknown error'
-                    toast.error(`Error fetching bills: ${this.error}`)
+                    this.error = error.response?.data?.message || error.message || 'Unknown error'
+                    toast.error(`Failed to fetch bills: ${this.error}`)
                 }
+            } finally {
+                this.loading = false
+            }
+        },
+
+        async getBillById(id: string) {
+            this.loading = true
+            this.error = null
+            try {
+                const response = await backendApi.get<CommonResponseInterface<BillResponseDTO>>(
+                    `${baseBillUrl}/details/${id}`
+                )
+                if (response.data.status === 200) {
+                    this.currentBill = response.data.data
+                    return response.data.data
+                }
+            } catch (error: any) {
+                this.error = error.response?.data?.message || 'Failed to fetch bill detail'
+                toast.error(this.error ?? 'Failed to fetch bill detail')
             } finally {
                 this.loading = false
             }
@@ -82,11 +107,16 @@ export const useBillStore = defineStore('bill', {
 
                 if (response.data.status === 200) {
                     toast.success(response.data.message || 'Bill paid successfully')
-                    // Update local state agar status berubah tanpa refetch
+                    // Update list locally
                     const index = this.bills.findIndex(b => b.id === billId)
                     if (index !== -1) {
-                        this.bills[index].status = 1 // Paid
+                        this.bills[index].status = 1
                         this.bills[index].paymentTimestamp = new Date().toISOString()
+                    }
+                    // Update current detail if open
+                    if (this.currentBill && this.currentBill.id === billId) {
+                        this.currentBill.status = 1
+                        this.currentBill.paymentTimestamp = new Date().toISOString()
                     }
                     return true
                 } else {
