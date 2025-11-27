@@ -1,6 +1,6 @@
 import type { AirplaneResponseDTO, AirplaneRequestDTO } from "@/interfaces/airplane.interface";
 import { defineStore } from 'pinia'
-import axios from "axios";
+import backendApi from "@/api/backend.api";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 
@@ -34,7 +34,7 @@ export const useAirplaneStore = defineStore('airplane', {
                 if (params.model) queryParams.append('model', params.model);
                 if (params.year) queryParams.append('year', params.year);
 
-                const response = await axios.get<CommonResponseInterface<AirplaneResponseDTO[]>>(`${baseAirplaneUrl}/all?${queryParams.toString()}`);
+                const response = await backendApi.get<CommonResponseInterface<AirplaneResponseDTO[]>>(`${baseAirplaneUrl}/all?${queryParams.toString()}`);
                 
                 if (params.airline || params.keyword || params.model || params.year) {
                     return response.data.data;
@@ -56,7 +56,7 @@ export const useAirplaneStore = defineStore('airplane', {
             this.error = null;
 
             try {
-                const response = await axios.put<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/revive/${id}`);
+                const response = await backendApi.put<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/revive/${id}`);
                 if (response.status === 201) {
                     this.airplanes.push(response.data.data);
                     toast.success(response.data.message)
@@ -80,7 +80,7 @@ export const useAirplaneStore = defineStore('airplane', {
             this.error = null;
 
             try {
-                const response = await axios.post<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/create`, airplaneData);
+                const response = await backendApi.post<CommonResponseInterface<AirplaneResponseDTO>>(`${baseAirplaneUrl}/create`, airplaneData);
                 if (response.status === 201) {
                     this.airplanes.push(response.data.data);
                     toast.success(response.data.message)
@@ -104,7 +104,7 @@ export const useAirplaneStore = defineStore('airplane', {
             this.error = null
 
             try {
-                const response = await axios.delete<CommonResponseInterface<AirplaneResponseDTO>>(
+                const response = await backendApi.delete<CommonResponseInterface<AirplaneResponseDTO>>(
                 `${baseAirplaneUrl}/${id}/delete`
                 )
 

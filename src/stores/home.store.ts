@@ -1,8 +1,8 @@
 import type { HomeDTO } from "@/interfaces/helper/home.interface";
 import { defineStore } from 'pinia'
-import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import backendApi from "@/api/backend.api";
 
 const baseHomeUrl = import.meta.env.VITE_API_URL;
 
@@ -18,7 +18,7 @@ export const useHomeStore = defineStore('home', {
             this.error = null;
 
             try {
-                const response = await axios.get<CommonResponseInterface<HomeDTO>>(`${baseHomeUrl}`);
+                const response = await backendApi.get<CommonResponseInterface<HomeDTO>>(`${baseHomeUrl}`);
                 this.data = response.data.data;
                 return response.data.data;
             } catch (error) {

@@ -1,6 +1,6 @@
 import type { AirlineResponseDTO, AirlineRequestDTO } from "@/interfaces/airline.interface";
 import { defineStore } from 'pinia'
-import axios from "axios";
+import backendApi from "@/api/backend.api";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 
@@ -18,7 +18,7 @@ export const useAirlineStore = defineStore('airline', {
             this.error = null
 
             try {
-                const response = await axios.get<CommonResponseInterface<AirlineResponseDTO[]>>(
+                const response = await backendApi.get<CommonResponseInterface<AirlineResponseDTO[]>>(
                 `${baseAirlineUrl}`
                 )
 

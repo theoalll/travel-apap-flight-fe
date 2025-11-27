@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
 import { toast } from 'vue-sonner'
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface'
 import type { PassengerRequestDTO, PassengerResponseDTO } from '@/interfaces/passenger.interface'
+import backendApi from '@/api/backend.api'
 
 const basePassengerUrl = import.meta.env.VITE_API_URL + '/passenger';
 
@@ -17,7 +17,7 @@ export const usePassengerStore = defineStore('passenger', {
             this.loading = true
             this.error = null
             try {
-                const response = await axios.get<CommonResponseInterface<PassengerResponseDTO[]>>(
+                const response = await backendApi.get<CommonResponseInterface<PassengerResponseDTO[]>>(
                     `${basePassengerUrl}/all`
                 )
                 if (response.data && response.data.status === 200) {
@@ -38,7 +38,7 @@ export const usePassengerStore = defineStore('passenger', {
             this.loading = true
             this.error = null
             try {
-                const response = await axios.post<CommonResponseInterface<PassengerResponseDTO>>(
+                const response = await backendApi.post<CommonResponseInterface<PassengerResponseDTO>>(
                     `${basePassengerUrl}/create`, 
                     passengerData
                 )
@@ -61,7 +61,7 @@ export const usePassengerStore = defineStore('passenger', {
             this.loading = true
             this.error = null
             try {
-                const response = await axios.put<CommonResponseInterface<PassengerResponseDTO>>(
+                const response = await backendApi.put<CommonResponseInterface<PassengerResponseDTO>>(
                     `${basePassengerUrl}/update`, 
                     passengerData
                 )
@@ -85,7 +85,7 @@ export const usePassengerStore = defineStore('passenger', {
             this.loading = true
             this.error = null
             try {
-                const response = await axios.delete<CommonResponseInterface<PassengerResponseDTO>>(
+                const response = await backendApi.delete<CommonResponseInterface<PassengerResponseDTO>>(
                     `${basePassengerUrl}/${id}/delete`
                 )
                 if (response.data && response.data.status === 200) {

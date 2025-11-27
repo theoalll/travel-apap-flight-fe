@@ -1,8 +1,8 @@
 import type { SeatResponseDTO } from "@/interfaces/seat.interface";
 import { defineStore } from 'pinia'
-import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import backendApi from "@/api/backend.api";
 
 const baseSeatUrl = import.meta.env.VITE_API_URL + '/seat';
 
@@ -17,7 +17,7 @@ export const useSeatStore = defineStore('seat', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.get<CommonResponseInterface<SeatResponseDTO[]>>(`${baseSeatUrl}/${flightId}`);
+                const response = await backendApi.get<CommonResponseInterface<SeatResponseDTO[]>>(`${baseSeatUrl}/${flightId}`);
                 if (response.data && response.data.status === 200) {
                     this.seats = response.data.data;
                     return response.data.data;
@@ -37,7 +37,7 @@ export const useSeatStore = defineStore('seat', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.get<CommonResponseInterface<SeatResponseDTO[]>>(`${baseSeatUrl}/${flightId}?isActive=true`);
+                const response = await backendApi.get<CommonResponseInterface<SeatResponseDTO[]>>(`${baseSeatUrl}/${flightId}?isActive=true`);
                 if (response.data && response.data.status === 200) {
                     this.seats = response.data.data;
                     return response.data.data;

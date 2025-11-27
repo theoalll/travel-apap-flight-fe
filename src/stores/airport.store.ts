@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
-import axios from 'axios';
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 import type { AirportDTO } from '@/interfaces/helper/airport.interface';
+import backendApi from '@/api/backend.api';
 
 // Sesuai FlightController.java
 const flightApiUrl = import.meta.env.VITE_API_URL + '/flights';
@@ -18,7 +18,7 @@ export const useAirportStore = defineStore('airport', {
             
             this.loading = true;
             try {
-                const response = await axios.get<CommonResponseInterface<AirportDTO[]>>(`${flightApiUrl}/airports`);
+                const response = await backendApi.get<CommonResponseInterface<AirportDTO[]>>(`${flightApiUrl}/airports`);
                 if (response.data && response.data.status === 200) {
                     this.airports = response.data.data;
                     return this.airports;

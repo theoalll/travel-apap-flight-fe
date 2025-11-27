@@ -1,8 +1,8 @@
 import type { FlightResponseDTO, AddFlightDTO, UpdateFlightDTO } from "@/interfaces/flight.interface";
 import { defineStore } from 'pinia'
-import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import backendApi from "@/api/backend.api";
 
 const baseFlightUrl = import.meta.env.VITE_API_URL + '/flights';
 
@@ -40,7 +40,7 @@ export const useFlightStore = defineStore('flight', {
                     queryParams.append('isInactive', 'false');
                 }
 
-                const response = await axios.get<CommonResponseInterface<FlightResponseDTO[]>>(`${baseFlightUrl}/all?${queryParams.toString()}`);
+                const response = await backendApi.get<CommonResponseInterface<FlightResponseDTO[]>>(`${baseFlightUrl}/all?${queryParams.toString()}`);
                 
                 if (response.data && response.data.status === 200) {
                     this.flights = response.data.data;
@@ -64,7 +64,7 @@ export const useFlightStore = defineStore('flight', {
             this.error = null;
             try {
                 // URL diperbaiki
-                const response = await axios.get<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${flightId}`);
+                const response = await backendApi.get<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${flightId}`);
                 if (response.data.status === 200) {
                     return response.data.data;
                 }
@@ -83,7 +83,7 @@ export const useFlightStore = defineStore('flight', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.post<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/create`, flightData);
+                const response = await backendApi.post<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/create`, flightData);
                 if (response.data.status === 201) {
                     this.flights.push(response.data.data);
                     toast.success(response.data.message)
@@ -105,7 +105,7 @@ export const useFlightStore = defineStore('flight', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.put<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${flightData.id}/update`, flightData);
+                const response = await backendApi.put<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${flightData.id}/update`, flightData);
                 if (response.data.status === 201) {
                     toast.success(response.data.message)
                     const index = this.flights.findIndex(f => f.flightNumber === response.data.data.flightNumber);
@@ -138,7 +138,7 @@ export const useFlightStore = defineStore('flight', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.delete<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${id}/delete`);
+                const response = await backendApi.delete<CommonResponseInterface<FlightResponseDTO>>(`${baseFlightUrl}/${id}/delete`);
                 if (response.data.status === 200) {
                     toast.success(response.data.message)
                     // Hapus dari state

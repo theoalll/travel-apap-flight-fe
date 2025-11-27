@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
-import axios from 'axios';
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
 import type { ClassFlightRequestDTO, ClassFlightResponseDTO } from '@/interfaces/classFlight.interface';
+import backendApi from '@/api/backend.api';
 
 // Sesuai ClassFlightController.java
 const baseClassFlightUrl = import.meta.env.VITE_API_URL + '/class-flight';
@@ -16,7 +16,7 @@ export const useClassFlightStore = defineStore('classFlight', {
         async createClassFlight(data: ClassFlightRequestDTO) {
             this.loading = true;
             try {
-                const response = await axios.post<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/create`, data);
+                const response = await backendApi.post<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/create`, data);
                 if (response.data.status === 201) {
                     toast.success(`Class ${data.classType} created.`);
                     return response.data.data;
@@ -36,7 +36,7 @@ export const useClassFlightStore = defineStore('classFlight', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.put<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/update`, data);
+                const response = await backendApi.put<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/update`, data);
                 if (response.data.status === 201) { // Backend mengembalikan 201 untuk update
                     toast.success(`Class ${data.classType} updated.`);
                     return response.data.data;
@@ -66,7 +66,7 @@ export const useClassFlightStore = defineStore('classFlight', {
         async deleteClassFlight(id: number) {
             this.loading = true;
             try {
-                const response = await axios.delete<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/delete/${id}`);
+                const response = await backendApi.delete<CommonResponseInterface<ClassFlightResponseDTO>>(`${baseClassFlightUrl}/delete/${id}`);
                 if (response.data.status === 200) {
                     toast.success(response.data.message);
                     return true;

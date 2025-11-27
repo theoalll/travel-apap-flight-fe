@@ -1,9 +1,9 @@
 import type { BookingResponseDTO, BookingRequestDTO } from "@/interfaces/booking.interface";
 import type { BookingStatisticsDTO } from "@/interfaces/helper/bookingStatistics.inteface";
 import { defineStore } from 'pinia'
-import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import backendApi from "@/api/backend.api";
 
 const baseBookingUrl = import.meta.env.VITE_API_URL + '/bookings';
 
@@ -35,7 +35,7 @@ export const useBookingStore = defineStore('booking', {
                 if (params.isActive) queryParams.append('isActive', params.isActive);
                 if (params.keyword) queryParams.append('keyword', params.keyword);
 
-                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?${queryParams.toString()}`);
+                const response = await backendApi.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?${queryParams.toString()}`);
                 
                 if (response.data && response.data.status === 200) {
                     this.bookings = response.data.data; 
@@ -55,7 +55,7 @@ export const useBookingStore = defineStore('booking', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?flightNumber=${flightNumber}`);
+                const response = await backendApi.get<CommonResponseInterface<BookingResponseDTO[]>>(`${baseBookingUrl}?flightNumber=${flightNumber}`);
                 
                 if (response.data && response.data.status === 200) {
                     this.flightBookings = response.data.data; 
@@ -79,7 +79,7 @@ export const useBookingStore = defineStore('booking', {
             this.error = null;
 
             try {
-                const response = await axios.post<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/create`, bookingData);
+                const response = await backendApi.post<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/create`, bookingData);
                 if (response.status === 201) {
                     this.bookings.push(response.data.data);
                     toast.success(response.data.message)
@@ -100,7 +100,7 @@ export const useBookingStore = defineStore('booking', {
             this.loading = true;
             this.error = null;
             try {
-                const response = await axios.get<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${bookingId}`);
+                const response = await backendApi.get<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${bookingId}`);
                 return response.data.data;
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
@@ -115,7 +115,7 @@ export const useBookingStore = defineStore('booking', {
             this.error = null;
 
             try {
-                const response = await axios.put<CommonResponseInterface<BookingResponseDTO>>(
+                const response = await backendApi.put<CommonResponseInterface<BookingResponseDTO>>(
                     `${baseBookingUrl}/${bookingData.id}/update`, 
                     bookingData
                 );
@@ -151,7 +151,7 @@ export const useBookingStore = defineStore('booking', {
             this.error = null;
 
             try {
-                const response = await axios.delete<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${id}/delete`);
+                const response = await backendApi.delete<CommonResponseInterface<BookingResponseDTO>>(`${baseBookingUrl}/${id}/delete`);
 
                 if (response.status === 200) {
                     toast.success(response.data.message)
@@ -175,7 +175,7 @@ export const useBookingStore = defineStore('booking', {
             this.error = null;
 
             try {
-                const response = await axios.get<CommonResponseInterface<BookingStatisticsDTO>>(
+                const response = await backendApi.get<CommonResponseInterface<BookingStatisticsDTO>>(
                     `${baseBookingUrl}/statistics?month=${month}&year=${year}`
                 );
                 
