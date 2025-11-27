@@ -53,9 +53,7 @@
                             <p class="text-sm text-muted-foreground">{{ flight.destinationAirport.city }}, {{ flight.destinationAirport.country }}</p>
                         </div>
                     </div>
-                    
                     <Separator />
-
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
                         <div class="flex items-start gap-3">
                             <CalendarDays class="h-5 w-5 text-primary mt-0.5" />
@@ -132,10 +130,11 @@
                     :key="classItem.classType"
                     :class-data="classItem"
                     :seats="getSeatsForClass(classItem.classType)"
+                    :passenger-map="seatPassengerMap"
                 />
             </div>
 
-            <FlightBookingList
+            <FlightBookingList 
                 :bookings="bookings"
             />
         </div>
@@ -148,7 +147,7 @@
                         Update Flight
                     </RouterLink>
                 </Button>
-                <Button v-if="canBook" @click="handleBook(flight.flightNumber)" size="lg" class="bg-green-600 hover:bg-green-700">
+                <Button v-if="canBook" size="lg" class="bg-green-600 hover:bg-green-700">
                     <Ticket class="h-4 w-4 mr-2" />
                     Book Flight
                 </Button>
@@ -195,7 +194,6 @@
                 </div>
             </template>
         </VModal>
-
     </main>
 </template>
 
@@ -207,6 +205,7 @@ import { useSeatStore } from '@/stores/seat.store'
 import { useBookingStore } from '@/stores/booking.store'
 import type { FlightResponseDTO } from '@/interfaces/flight.interface'
 import type { SeatResponseDTO } from '@/interfaces/seat.interface'
+import type { BookingResponseDTO } from '@/interfaces/booking.interface'
 
 // Komponen Anak
 import FlightClassSection from '@/components/flights/FlightClassSection.vue'
@@ -227,7 +226,6 @@ import {
     Building2, DoorOpen, Briefcase, Wifi, Armchair,
     Pencil, Ticket, XCircle, AlertTriangle
 } from 'lucide-vue-next'
-import type { BookingResponseDTO } from '@/interfaces/booking.interface'
 
 // --- State & Stores ---
 const route = useRoute()
@@ -258,15 +256,33 @@ const canCancel = computed(() => {
     return status.value === 'Scheduled' || status.value === 'Delayed'
 })
 
+// --- Computed: Mapping SeatCode ke PassengerName ---
+const seatPassengerMap = computed(() => {
+    const map: Record<string, string> = {}
+    
+    if (!bookings.value || bookings.value.length === 0) return map
+
+    bookings.value.forEach(booking => {
+        // Hanya mapping booking yang valid (Paid/Unpaid)
+        if (booking.status === 1 || booking.status === 2) { 
+            booking.passengerList.forEach(passenger => {
+                passenger.listSeatCode.forEach(seatCode => {
+                    map[seatCode] = passenger.fullName
+                })
+            })
+        }
+    })
+    return map
+})
+
 // --- Data Fetching ---
 onMounted(async () => {
     if (!flightId.value) return
     
-    // Fetch data secara paralel
     const [flightData, seatData, bookingData] = await Promise.all([
         flightStore.getFlightById(flightId.value),
         seatStore.fetchSeatsByFlight(flightId.value),
-        bookingStore.fetchBookingsByFlight(flightId.value) // Memakai action baru
+        bookingStore.fetchBookingsByFlight(flightId.value)
     ]);
 
     if (flightData && flightData.inactive === true) {
@@ -276,9 +292,6 @@ onMounted(async () => {
     }
 
     bookings.value = bookingData
-
-    console.log(bookingData)
-    
     seats.value = seatData
 })
 
@@ -294,10 +307,6 @@ function getSeatsForClass(classType: string): SeatResponseDTO[] {
     return seats.value.filter(seat => 
         seat.seatCode.includes(prefix)
     );
-}
-
-function handleBook(flightId: string) {
-    router.push(`/bookings/create?flightId=${flightId}`)
 }
 
 function formatDate(dateString: string) {
