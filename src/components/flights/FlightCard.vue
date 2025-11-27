@@ -34,6 +34,7 @@
                 <div class="flex items-center gap-2"><Briefcase class="h-4 w-4" /> {{ flight.baggageAllowance }} kg</div>
                 <div class="flex items-center gap-2"><DoorOpen class="h-4 w-4" /> {{ flight.terminal }}, {{ flight.gate }}</div>
                 <div class="flex items-center gap-2"><Wifi class="h-4 w-4" /> {{ flight.facilities }}</div>
+                <div class="flex items-center gap-2"><Plane class="h-4 w-4" /> {{ flight.airplaneModel }}</div>
             </div>
 
             <Separator />
