@@ -67,7 +67,7 @@
 
             <div class="flex items-end space-x-2 pb-1">
                 <div class="flex items-center space-x-2">
-                    <Switch id="show-inactive" v-model:checked="localFilters.isInactive" />
+                    <Switch id="show-inactive" v-model="localFilters.isInactive" />
                     <Label for="show-inactive">Show Inactive</Label>
                 </div>
             </div>
@@ -151,7 +151,7 @@ function handleReset() {
         destinationAirport: '',
         airline: '',
         status: '',
-        isInactive: "false",
+        isInactive: undefined,
         keyword: ''
     }
     emit('update:modelValue', localFilters.value)

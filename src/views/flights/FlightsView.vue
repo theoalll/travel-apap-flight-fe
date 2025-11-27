@@ -25,6 +25,7 @@
                 v-model="filters"
                 :airlines="airlineStore.airlines"
                 :airports="airportStore.airports"
+                :inactive="filters.isInactive"
                 :loading="flightStore.loading"
                 @apply-filters="handleApplyFilters"
             />
@@ -139,8 +140,8 @@ const filters = ref<FlightFilterParams>({
     originAirport: '',
     destinationAirport: '',
     airline: '',
-    status: 'Scheduled', // Default "Scheduled"
-    isInactive: "false",   // Default "Active Only"
+    status: '1', // Default "Scheduled"
+    isInactive: undefined,   // Default "Active Only"
     keyword: ''
 })
 
