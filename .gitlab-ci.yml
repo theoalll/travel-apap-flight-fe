@@ -17,6 +17,8 @@ build:
     paths:
       - dist/
     expire_in: 1 hour
+  only:
+    - main
 
 docker-push:
   stage: docker-push

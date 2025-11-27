@@ -25,12 +25,13 @@
                 v-model="filters"
                 :airlines="airlineStore.airlines"
                 :airports="airportStore.airports"
+                :inactive="filters.isInactive"
                 :loading="flightStore.loading"
                 @apply-filters="handleApplyFilters"
             />
 
             <FlightSelectionBar
-                v-if="mode === 'roundtrip' && selectedDeparture"
+                v-if="mode === 'roundtrip'"
                 :departure-flight="selectedDeparture"
                 :return-flight="selectedReturn"
                 @proceed="handleProceedToBooking"
@@ -59,6 +60,7 @@
                     :flight="flight"
                     :mode="mode"
                     :is-return-journey="isReturnJourney"
+                    :is-departure-journey="isDepartureJourney"
                     :is-selected="isSelected(flight)"
                     @view-detail="handleViewDetail(flight.flightNumber)"
                     @update="handleUpdate(flight.flightNumber)"
@@ -139,8 +141,8 @@ const filters = ref<FlightFilterParams>({
     originAirport: '',
     destinationAirport: '',
     airline: '',
-    status: 'Scheduled', // Default "Scheduled"
-    isInactive: "false",   // Default "Active Only"
+    status: '1', // Default "Scheduled"
+    isInactive: undefined,   // Default "Active Only"
     keyword: ''
 })
 
@@ -154,7 +156,8 @@ const isDeleting = ref(false)
 const selectedFlightId = ref<string | null>(null)
 
 // --- Computed ---
-const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null)
+const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null && selectedDeparture.value.originAirport.code === filters.value.destinationAirport && selectedDeparture.value.destinationAirport.code === filters.value.originAirport)
+const isDepartureJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value == null)
 
 const listTitle = computed(() => {
     if (mode.value === 'roundtrip') {

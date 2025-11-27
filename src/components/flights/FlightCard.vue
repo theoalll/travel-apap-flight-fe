@@ -34,6 +34,7 @@
                 <div class="flex items-center gap-2"><Briefcase class="h-4 w-4" /> {{ flight.baggageAllowance }} kg</div>
                 <div class="flex items-center gap-2"><DoorOpen class="h-4 w-4" /> {{ flight.terminal }}, {{ flight.gate }}</div>
                 <div class="flex items-center gap-2"><Wifi class="h-4 w-4" /> {{ flight.facilities }}</div>
+                <div class="flex items-center gap-2"><Plane class="h-4 w-4" /> {{ flight.airplaneModel }}</div>
             </div>
 
             <Separator />
@@ -71,7 +72,7 @@
             </Button>
             
             <Button 
-                v-if="mode === 'roundtrip' && !isReturnJourney && canBook" 
+                v-if="mode === 'roundtrip' && isDepartureJourney && canBook" 
                 size="sm"
                 :variant="isSelected ? 'default' : 'outline'"
                 class="bg-blue-600 hover:bg-blue-700"
@@ -131,6 +132,10 @@ const props = defineProps({
         default: false
     },
     isReturnJourney: {
+        type: Boolean,
+        default: false
+    },
+    isDepartureJourney: {
         type: Boolean,
         default: false
     }
