@@ -15,6 +15,7 @@ import DetailAirplanesView from '@/views/airplanes/DetailAirplanesView.vue';
 import LoginView from '@/views/auth/LoginView.vue';
 import RegisterView from '@/views/auth/RegisterView.vue';
 import BillsView from '@/views/bills/BillsView.vue';
+import { isAuthenticated, getCurrentEndUser } from '@/lib/auth';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -110,4 +111,26 @@ export const router = createRouter({
       component: () => import('@/views/bills/DetailBillView.vue'),
     },
   ],
+});
+
+router.beforeEach((to, from, next) => {
+  const publicPages = ['/login', '/register'];
+  const authRequired = !publicPages.includes(to.path);
+  const loggedIn = isAuthenticated(); // Cek token & endUser di localStorage
+  const role = getCurrentEndUser()?.role;
+
+  if (authRequired && !loggedIn) {
+    return next('/login');
+  }
+
+  // Jika sudah login tapi mencoba akses login/register, redirect ke home
+  if (loggedIn && publicPages.includes(to.path)) {
+    return next('/flight/all');
+  }
+
+  if (loggedIn && !(role === "SUPERADMIN" || role === "FLIGHT_AIRLINE") && ["/", "/airplanes/create", "/airplanes", "/airplanes/:id"].includes(to.path)) {
+    return next('/flight/all');
+  }
+
+  next();
 });
