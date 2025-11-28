@@ -52,7 +52,10 @@
             </Button>
 
             <div v-if="isMapOpen" class="border rounded-lg p-4">
-                <FlightSeatMap :seats="seats" />
+                <FlightSeatMap 
+                    :seats="seats" 
+                    :passenger-map="passengerMap"
+                />
             </div>
 
         </CardContent>
@@ -81,6 +84,11 @@ const props = defineProps({
         type: Array as PropType<SeatResponseDTO[]>,
         required: true,
         default: () => []
+    },
+    // NEW PROP
+    passengerMap: {
+        type: Object as PropType<Record<string, string>>,
+        default: () => ({})
     }
 })
 
