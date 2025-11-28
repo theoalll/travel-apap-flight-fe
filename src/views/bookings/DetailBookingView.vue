@@ -128,13 +128,13 @@
               </div>
             </CardContent>
             <CardFooter class="flex flex-col gap-2" v-if="canEditOrCancel">
-              <Button size="lg" class="w-full" asChild>
+              <Button v-if="booking.status === 2 || booking.status === 1" size="lg" class="w-full" asChild>
                 <RouterLink :to="`/bookings/${booking.id}/update`">
                   <Pencil class="h-4 w-4 mr-2" />
                   Edit Booking
                 </RouterLink>
               </Button>
-              <Button size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
+              <Button v-if="booking.status === 2" size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
                 <XCircle class="h-4 w-4 mr-2" />
                 Cancel Booking
               </Button>
@@ -320,11 +320,10 @@ function formatCurrency(value: number) {
 
 function getStatusText(status: number) {
   switch (status) {
-    case 1: return 'Unpaid'
-    case 2: return 'Paid'
+    case 1: return 'Paid'
+    case 2: return 'Unpaid'
     case 3: return 'Cancelled'
     case 4: return 'Rescheduled'
-    case 5: return 'Cancelled'
     default: return 'Unknown'
   }
 }
@@ -333,7 +332,6 @@ function getStatusVariant(status: number): 'default' | 'secondary' | 'destructiv
   switch (status) {
     case 2: return 'default' // Paid
     case 1: return 'secondary' // Unpaid
-    case 3:
     case 5: return 'destructive' // Cancelled
     case 4: return 'outline' // Rescheduled
     default: return 'secondary'

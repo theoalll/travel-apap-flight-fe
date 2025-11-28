@@ -341,11 +341,10 @@ function formatCurrency(value: number) {
 //
 function getStatusText(status: number) {
     switch (status) {
-        case 1: return 'Unpaid';
-        case 2: return 'Paid';
+        case 1: return 'Paid';
+        case 2: return 'Unpaid';
         case 3: return 'Cancelled';
         case 4: return 'Rescheduled';
-        case 5: return 'Cancelled'; // Status 5 dari deleteBooking
         default: return 'Unknown';
     }
 }
@@ -354,7 +353,6 @@ function getStatusVariant(status: number): 'default' | 'secondary' | 'destructiv
     switch (status) {
         case 2: return 'default'; // Paid
         case 1: return 'secondary'; // Unpaid
-        case 3:
         case 5: return 'destructive'; // Cancelled
         case 4: return 'outline'; // Rescheduled
         default: return 'secondary';
