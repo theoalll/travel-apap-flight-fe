@@ -59,6 +59,12 @@
                     </div>
                 </div>
                 <div class="space-y-1.5 md:col-span-2">
+                    <Label class="text-muted-foreground text-xs uppercase tracking-wider">ID Customer</Label>
+                    <div class="font-mono text-base bg-muted/50 w-fit px-2 py-0.5 rounded">
+                        {{ bill.customerId }}
+                    </div>
+                </div>
+                <div class="space-y-1.5 md:col-span-2">
                     <Label class="text-muted-foreground text-xs uppercase tracking-wider">Deskripsi</Label>
                     <p class="text-base leading-relaxed">{{ bill.description }}</p>
                 </div>

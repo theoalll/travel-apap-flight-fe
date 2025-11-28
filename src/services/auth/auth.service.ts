@@ -34,6 +34,8 @@ class AuthService {
     async register(registerRequestDto: RegisterRequestDto): Promise<ServiceResponseInterface<unknown>> {
     const res = await authApi.post<CommonResponseInterface<unknown>>('/register', registerRequestDto);
 
+    console.log(registerRequestDto);
+
     if (res.status !== 201 && res.status !== 200) {
       return ServiceResponseInterface.failure(res.data.message);
     }
