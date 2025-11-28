@@ -15,7 +15,10 @@ import DetailAirplanesView from '@/views/airplanes/DetailAirplanesView.vue';
 import LoginView from '@/views/auth/LoginView.vue';
 import RegisterView from '@/views/auth/RegisterView.vue';
 import BillsView from '@/views/bills/BillsView.vue';
+<<<<<<< HEAD
 import { isAuthenticated, getCurrentEndUser } from '@/lib/auth';
+=======
+>>>>>>> 0f59fba244b46303fc54aebf9c2407abf25cea38
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
