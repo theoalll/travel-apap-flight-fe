@@ -8,17 +8,14 @@
           Booking Statistics
         </h1>
         <p class="text-lg text-muted-foreground">
-          Flight booking revenue and performance analytics dashboard.
+          Flight performance and revenue analytics.
         </p>
       </header>
 
       <Card class="rounded-2xl">
-        <CardHeader class="pb-4">
-          <CardTitle class="text-lg">Select Period</CardTitle>
-        </CardHeader>
-        <CardContent class="flex flex-col md:flex-row md:items-end gap-4">
+        <CardContent class="flex flex-col md:flex-row md:items-end gap-4 pt-6">
           <div class="space-y-1 w-full md:w-48">
-            <Label for="month">Month *</Label>
+            <Label for="month">Month</Label>
             <Select v-model.number="selectedMonth">
               <SelectTrigger id="month">
                 <SelectValue placeholder="Select month" />
@@ -32,7 +29,7 @@
           </div>
           
           <div class="space-y-1 w-full md:w-40">
-            <Label for="year">Year *</Label>
+            <Label for="year">Year</Label>
             <Select v-model.number="selectedYear">
               <SelectTrigger id="year">
                 <SelectValue placeholder="Select year" />
@@ -48,86 +45,72 @@
           <Button @click="handleGenerate" :disabled="isLoading" size="lg" class="w-full md:w-auto">
             <Loader2 v-if="isLoading" class="h-4 w-4 mr-2 animate-spin" />
             <RefreshCw v-else class="h-4 w-4 mr-2" />
-            Generate
+            Generate Chart
           </Button>
         </CardContent>
       </Card>
 
       <div v-if="isLoading" class="flex justify-center items-center h-64">
         <Loader2 class="h-10 w-10 animate-spin text-primary" />
-        <span class="ml-4 text-lg text-muted-foreground">Loading statistics...</span>
+        <span class="ml-4 text-lg text-muted-foreground">Analysing data...</span>
       </div>
 
-      <div v-else-if="stats" class="space-y-6">
-        <Badge variant="secondary" class="rounded-lg">
-          <CalendarDays class="h-4 w-4 mr-2" />
-          Showing data for {{ stats.month }} {{ selectedYear }}
-        </Badge>
+      <div v-else-if="stats && stats.flights && stats.flights.length > 0" class="space-y-6">
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card class="rounded-2xl">
-            <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle class="text-sm font-medium">TOTAL BOOKINGS</CardTitle>
-              <Ticket class="h-4 w-4 text-muted-foreground" />
+          <Card class="rounded-2xl bg-blue-50 border-blue-100">
+            <CardHeader class="pb-2">
+              <CardTitle class="text-sm font-medium text-blue-900">TOTAL BOOKINGS</CardTitle>
             </CardHeader>
             <CardContent>
-              <div class="text-4xl font-bold">{{ stats.totalBooking }}</div>
-              <p class="text-xs text-muted-foreground">Paid & Unpaid bookings</p>
+              <div class="text-4xl font-bold text-blue-700">{{ stats.summaryTotalBookings }}</div>
+              <p class="text-xs text-blue-600">Paid & Unpaid</p>
             </CardContent>
           </Card>
           
-          <Card class="rounded-2xl">
-            <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle class="text-sm font-medium">TOTAL REVENUE</CardTitle>
-              <DollarSign class="h-4 w-4 text-muted-foreground" />
+          <Card class="rounded-2xl bg-green-50 border-green-100">
+            <CardHeader class="pb-2">
+              <CardTitle class="text-sm font-medium text-green-900">TOTAL REVENUE</CardTitle>
             </CardHeader>
             <CardContent>
-              <div class="text-4xl font-bold">{{ formatCurrency(stats.totalRevenue) }}</div>
-              <p class="text-xs text-muted-foreground">Potential earnings in period</p>
+              <div class="text-4xl font-bold text-green-700">{{ formatCurrency(stats.summaryTotalRevenue) }}</div>
+              <p class="text-xs text-green-600">Estimated earnings</p>
             </CardContent>
           </Card>
 
-          <Card class="rounded-2xl">
-            <CardHeader class="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle class="text-sm font-medium">TOP PERFORMANCE</CardTitle>
-              <Plane class="h-4 w-4 text-muted-foreground" />
+          <Card class="rounded-2xl bg-purple-50 border-purple-100">
+            <CardHeader class="pb-2">
+              <CardTitle class="text-sm font-medium text-purple-900">TOP PERFORMER</CardTitle>
             </CardHeader>
             <CardContent>
-              <div class="text-4xl font-bold truncate">{{ stats.topPerformanceFlight }}</div>
-              <p class="text-xs text-muted-foreground">{{ stats.topPerformanceFlightBookings }} bookings</p>
+              <div class="text-xl font-bold text-purple-700 truncate" :title="stats.topPerformer">
+                {{ stats.topPerformer }}
+              </div>
+              <p class="text-xs text-purple-600">Most booked flight</p>
             </CardContent>
           </Card>
         </div>
 
         <Card class="rounded-2xl">
           <CardHeader>
-            <CardTitle>Performance Analysis (by Bookings)</CardTitle>
+            <CardTitle>Flight Comparison</CardTitle>
             <CardDescription>
-              Shows the total number of bookings for the top performing flight.
-              (Note: API only provides data for the single top flight)
+              Comparing bookings across all flights in {{ getMonthName(selectedMonth) }} {{ selectedYear }}.
             </CardDescription>
           </CardHeader>
-          <CardContent class="h-96">
-            <Bar
-              v-if="stats.totalBooking > 0 && stats.topPerformanceFlight !== 'No data'"
-              :data="chartData"
-              :options="chartOptions"
-            />
-            <div
-              v-else
-              class="flex h-full flex-col items-center justify-center text-muted-foreground"
-            >
-              <PackageOpen class="h-10 w-10" />
-              <p class="mt-2 text-lg font-medium">No booking data to analyze for this period.</p>
-            </div>
-            </CardContent>
+          <CardContent class="h-[500px]">
+            <Bar :data="chartData" :options="chartOptions" />
+          </CardContent>
         </Card>
+
       </div>
 
-      <div v-else class="text-center h-64 flex flex-col justify-center items-center bg-muted rounded-2xl">
-        <PackageOpen class="h-12 w-12 text-muted-foreground" />
-        <h3 class="text-xl font-semibold mt-2">No Data</h3>
-        <p class="text-muted-foreground">Select a month and click "Generate" to see statistics.</p>
+      <div v-else class="text-center h-64 flex flex-col justify-center items-center bg-muted/30 rounded-2xl border-2 border-dashed">
+        <PackageOpen class="h-12 w-12 text-muted-foreground opacity-50" />
+        <h3 class="text-xl font-semibold mt-4">No Data Available</h3>
+        <p class="text-muted-foreground max-w-sm mx-auto mt-2">
+          There are no paid or unpaid bookings for the selected period. Try changing the month or year.
+        </p>
       </div>
 
     </div>
@@ -137,39 +120,31 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useBookingStore } from '@/stores/booking.store'
-import type { BookingStatisticsDTO } from '@/interfaces/helper/bookingStatistics.inteface'
+import type { BookingChartResponseDTO } from '@/interfaces/helper/bookingStatistics.inteface'
 
-// Chart.js Imports
 import { Bar } from 'vue-chartjs'
 import { 
   Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale 
 } from 'chart.js'
 
-// Shadcn/ui Components
+// UI Components
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-
-// Icons
-import {
-  BarChart, RefreshCw, Loader2, CalendarDays, Ticket,
-  DollarSign, Plane, PackageOpen
-} from 'lucide-vue-next'
+import { BarChart, RefreshCw, Loader2, PackageOpen } from 'lucide-vue-next'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 
-// --- State & Stores ---
 const bookingStore = useBookingStore()
 const currentJsYear = new Date().getFullYear()
 const selectedMonth = ref(new Date().getMonth() + 1)
 const selectedYear = ref(currentJsYear)
-const stats = ref<BookingStatisticsDTO | null>(null)
+const stats = ref<BookingChartResponseDTO | null>(null)
 
 const isLoading = computed(() => bookingStore.loading)
 
-// --- Opsi Dropdown ---
+// --- Options ---
 const monthOptions = [
   { value: 1, label: 'January' }, { value: 2, label: 'February' },
   { value: 3, label: 'March' }, { value: 4, label: 'April' },
@@ -189,20 +164,22 @@ const yearOptions = computed(() => {
   return years
 })
 
-// --- Chart Data ---
+// --- Chart Configuration ---
 const chartData = computed(() => {
-  if (!stats.value || stats.value.topPerformanceFlight === 'No data') {
-    return { labels: [], datasets: [] }
-  }
+  if (!stats.value || !stats.value.flights) return { labels: [], datasets: [] }
   
+  // Sort flights by total bookings desc
+  const sortedFlights = [...stats.value.flights].sort((a, b) => b.totalBookings - a.totalBookings);
+
   return {
-    labels: [stats.value.topPerformanceFlight],
+    labels: sortedFlights.map(f => `${f.flightId} (${f.origin}-${f.destination})`),
     datasets: [
       {
         label: 'Total Bookings',
-        data: [stats.value.topPerformanceFlightBookings],
+        data: sortedFlights.map(f => f.totalBookings),
         backgroundColor: 'hsl(var(--primary))',
-        borderRadius: 4,
+        borderRadius: 6,
+        barPercentage: 0.6
       }
     ]
   }
@@ -213,35 +190,38 @@ const chartOptions = computed(() => ({
   maintainAspectRatio: false,
   plugins: {
     legend: { display: false },
-    title: { 
-      display: true, 
-      text: `Top Flight Bookings - ${stats.value?.month ?? ''} ${selectedYear.value}`
-    },
+    tooltip: {
+      callbacks: {
+        afterLabel: function(context: any) {
+          // Show revenue in tooltip
+          const index = context.dataIndex;
+          const revenue = stats.value?.flights[index]?.totalRevenue || 0;
+          return `Revenue: ${formatCurrency(revenue)}`;
+        }
+      }
+    }
   },
   scales: {
     y: {
       beginAtZero: true,
-      ticks: {
-        stepSize: 1 
-      }
+      ticks: { precision: 0 }
+    },
+    x: {
+      ticks: { autoSkip: false, maxRotation: 45, minRotation: 45 }
     }
   }
 }))
 
-// --- Methods ---
+// --- Actions ---
 async function handleGenerate() {
   stats.value = null
-  const result = await bookingStore.getStatistics(selectedMonth.value, selectedYear.value)
+  const result = await bookingStore.getChartStatistics(selectedMonth.value, selectedYear.value)
   if (result) {
     stats.value = result
   }
 }
 
-onMounted(() => {
-  handleGenerate()
-})
-
-// --- Helper Functions ---
+// --- Helpers ---
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -249,4 +229,12 @@ function formatCurrency(value: number) {
     minimumFractionDigits: 0,
   }).format(value || 0)
 }
+
+function getMonthName(val: number) {
+  return monthOptions.find(m => m.value === val)?.label || ''
+}
+
+onMounted(() => {
+  handleGenerate()
+})
 </script>

@@ -1,7 +1,15 @@
-export interface BookingStatisticsDTO {
-    totalBooking: number;
+export interface BookingChartItemDTO {
+    flightId: string;
+    airlineName: string;
+    origin: string;
+    destination: string;
+    totalBookings: number;
     totalRevenue: number;
-    topPerformanceFlight: string;
-    topPerformanceFlightBookings: number;
-    month: string;
+}
+
+export interface BookingChartResponseDTO {
+    flights: BookingChartItemDTO[];
+    summaryTotalBookings: number;
+    summaryTotalRevenue: number;
+    topPerformer: string;
 }

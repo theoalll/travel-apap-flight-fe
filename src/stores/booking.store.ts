@@ -1,5 +1,5 @@
 import type { BookingResponseDTO, BookingRequestDTO } from "@/interfaces/booking.interface";
-import type { BookingStatisticsDTO } from "@/interfaces/helper/bookingStatistics.inteface";
+import type { BookingChartResponseDTO } from "@/interfaces/helper/bookingStatistics.inteface";
 import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
@@ -170,14 +170,16 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
-        async getStatistics(month: number, year: number) { 
+        async getChartStatistics(month: number, year: number) { 
             this.loading = true;
             this.error = null;
 
             try {
-                const response = await backendApi.get<CommonResponseInterface<BookingStatisticsDTO>>(
+                const response = await backendApi.get<CommonResponseInterface<BookingChartResponseDTO>>(
                     `${baseBookingUrl}/statistics?month=${month}&year=${year}`
                 );
+
+                console.log(response);
                 
                 if (response.data && response.data.status === 200) {
                     toast.success(response.data.message);
