@@ -1,7 +1,7 @@
 <template>
     <Card class="rounded-2xl">
         <CardHeader class="pb-4">
-            <div class="flex gap-2">
+            <div class="flex gap-2" v-if="role === 'CUSTOMER' || role === 'SUPERADMIN'">
                 <Button 
                     :variant="mode === 'oneway' ? 'default' : 'outline'" 
                     @click="$emit('update:mode', 'oneway')"
@@ -65,7 +65,7 @@
                 <Input id="search" v-model="localFilters.keyword" placeholder="Flight number or airline..." />
             </div>
 
-            <div class="flex items-end space-x-2 pb-1">
+            <div class="flex items-end space-x-2 pb-1" v-if="role === 'SUPERADMIN' || role === 'FLIGHT_AIRLINE'">
                 <div class="flex items-center space-x-2">
                     <Switch id="show-inactive" v-model="localFilters.isInactive" />
                     <Label for="show-inactive">Show Inactive</Label>
@@ -103,6 +103,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { ArrowRightLeft, Repeat, RotateCw, Search, Loader2 } from 'lucide-vue-next'
+import { getCurrentEndUser } from '@/lib/auth';
 
 // props
 const props = defineProps({
@@ -128,6 +129,8 @@ const props = defineProps({
         required: true
     }
 })
+
+const role = getCurrentEndUser()?.role;
 
 const emit = defineEmits(['update:mode', 'update:modelValue', 'applyFilters'])
 

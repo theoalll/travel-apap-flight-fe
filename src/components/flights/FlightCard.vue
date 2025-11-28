@@ -6,9 +6,19 @@
                     <Plane class="h-6 w-6 text-primary" />
                     {{ flight.flightNumber }}
                 </CardTitle>
-                <Badge :variant="flight.status === 'Scheduled' ? 'default' : 'secondary'" class="text-base px-3 py-1 rounded-lg">
-                    {{ flight.status }}
-                </Badge>
+                <div class="flex items-center gap-2">
+                    <Badge :variant="flight.status === 'Scheduled' ? 'default' : 'secondary'" class="text-base px-3 py-1 rounded-lg">
+                        {{ flight.status }}
+                    </Badge>
+                    <Button 
+                        v-if="mode === 'oneway' && canBook" 
+                        size="sm"
+                        @click="$emit('bookFlight')"
+                        class="bg-blue-600 hover:bg-blue-700"
+                    >
+                        <Ticket class="h-4 w-4 mr-2" /> Book Flight
+                    </Button>
+                </div>
             </div>
         </CardHeader>
         <CardContent class="space-y-4">
@@ -51,8 +61,8 @@
             </div>
 
         </CardContent>
-        <CardFooter class="bg-muted/50 px-6 py-3 flex justify-end gap-2">
-            <Button variant="outline" size="sm" @click="$emit('viewDetail')">
+        <CardFooter class="bg-muted/50 px-6 py-3 flex justify-end gap-2" v-if="role === 'SUPERADMIN' || role === 'FLIGHT_AIRLINE'">
+            <Button variant="outline" size="sm" @click="$emit('viewDetail')" >
                 <Search class="h-4 w-4 mr-2" /> Detail
             </Button>
             <Button variant="outline" size="sm" @click="$emit('update')" v-if="canUpdate">
@@ -62,14 +72,6 @@
                 <XCircle class="h-4 w-4 mr-2" /> Cancel
             </Button>
 
-            <Button 
-                v-if="mode === 'oneway' && canBook" 
-                size="sm"
-                @click="$emit('bookFlight')"
-                class="bg-blue-600 hover:bg-blue-700"
-            >
-                <Ticket class="h-4 w-4 mr-2" /> Book Flight
-            </Button>
             
             <Button 
                 v-if="mode === 'roundtrip' && isDepartureJourney && canBook" 
@@ -110,6 +112,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Label } from '@/components/ui/label'
+import { getCurrentEndUser } from '@/lib/auth';
 
 // Icons
 import {
@@ -143,6 +146,8 @@ const props = defineProps({
 
 // --- Emits ---
 defineEmits(['viewDetail', 'update', 'cancel', 'bookFlight', 'selectDeparture', 'selectReturn'])
+
+const role = getCurrentEndUser()?.role;
 
 const status = computed(() => props.flight.status)
 
