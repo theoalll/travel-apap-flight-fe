@@ -55,7 +55,7 @@
                         <SelectItem value="2">In Flight</SelectItem>
                         <SelectItem value="3">Finished</SelectItem>
                         <SelectItem value="4">Delayed</SelectItem>
-                        <SelectItem value="5">Cancelled</SelectItem>
+                        <SelectItem value="5" v-if="role != 'CUSTOMER'">Cancelled</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

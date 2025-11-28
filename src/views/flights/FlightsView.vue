@@ -12,7 +12,7 @@
                         Find and book your next flight.
                     </p>
                 </div>
-                <Button asChild size="lg">
+                <Button asChild size="lg" v-if="role == 'FLIGHT_AIRLINE' || role == 'SUPERADMIN'">
                     <RouterLink to="/flight/create">
                         <Plus class="h-4 w-4 mr-2" />
                         Create Flight
@@ -129,12 +129,14 @@ import { Button } from '@/components/ui/button'
 // Icons
 import { Plane, Plus, Loader2, PackageOpen, AlertTriangle } from 'lucide-vue-next'
 
+import { getCurrentEndUser } from '@/lib/auth';
+
 // --- State & Stores ---
 const router = useRouter()
 const flightStore = useFlightStore()
 const airlineStore = useAirlineStore()
 const airportStore = useAirportStore()
-
+const role = getCurrentEndUser()?.role;
 // State untuk UI
 const mode = ref<'oneway' | 'roundtrip'>('oneway')
 const filters = ref<FlightFilterParams>({

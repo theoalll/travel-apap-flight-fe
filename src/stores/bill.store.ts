@@ -38,8 +38,7 @@ export const useBillStore = defineStore('bill', {
                     response = await backendApi.get<CommonResponseInterface<BillResponseDTO[]>>(
                         `${baseBillUrl}/customer?${queryParams.toString()}`
                     )
-                } else {
-                    // --- ADMIN & PROVIDER LOGIC ---
+                } else if (role === 'SUPERADMIN') {
                     // Filter by Customer ID
                     if (params.customerId) {
                         queryParams.append('customerId', params.customerId)
@@ -51,6 +50,16 @@ export const useBillStore = defineStore('bill', {
 
                     response = await backendApi.get<CommonResponseInterface<BillResponseDTO[]>>(
                         `${baseBillUrl}?${queryParams.toString()}`
+                    )
+
+                } else {
+                    // Filter by Customer ID
+                    if (params.customerId) {
+                        queryParams.append('customerId', params.customerId)
+                    }
+
+                    response = await backendApi.get<CommonResponseInterface<BillResponseDTO[]>>(
+                        `${baseBillUrl}/${params.serviceName}?${queryParams.toString()}`
                     )
                 }
 
