@@ -55,6 +55,19 @@
                     </Select>
                 </div>
 
+                <div v-if="isCustomer" class="space-y-1">
+                    <Label>Sort Direction</Label>
+                    <Select v-model="filters.sortDirection">
+                        <SelectTrigger>
+                            <SelectValue placeholder="Sort Direction" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="asc">Ascending</SelectItem>
+                            <SelectItem value="desc">Descending</SelectItem>
+                            </SelectContent>
+                    </Select>
+                </div>
+
                 <div v-if="isSuperAdmin" class="space-y-1">
                     <Label>Service Name</Label>
                     <Select v-model="filters.serviceName">
@@ -134,15 +147,15 @@
                     <template v-else>
                         <TableRow v-for="bill in billStore.bills" :key="bill.id">
                             <TableCell class="font-mono text-xs font-medium">
-                                {{ bill.id.split('-').pop() }}
+                                {{ bill.id }}
                             </TableCell>
 
                             <TableCell v-if="!isCustomer" class="font-mono text-xs text-muted-foreground">
-                                {{ bill.customerId.split('-').pop() }}
+                                {{ bill.customerId }}
                             </TableCell>
 
                             <TableCell v-if="isProvider" class="font-mono text-xs text-muted-foreground">
-                                {{ bill.serviceReferenceId.split('-').pop() }}
+                                {{ bill.serviceReferenceId }}
                             </TableCell>
 
                             <TableCell v-if="isCustomer || isProvider" class="max-w-[200px] truncate" :title="bill.description">
@@ -289,8 +302,7 @@ const authStore = useAuthStore()
 // --- Role Logic ---
 const role = computed(() => authStore.currentEndUser?.role || '')
 
-const isCustomer = ref(true)
-// const isCustomer = computed(() => role.value === 'CUSTOMER')
+const isCustomer = computed(() => role.value === 'CUSTOMER')
 const isSuperAdmin = computed(() => role.value === 'SUPERADMIN')
 const isProvider = computed(() => role.value === 'TOUR_PACKAGE_VENDOR' || role.value === 'RENTAL_VENDOR' || role.value === 'FLIGHT_AIRLINE' || role.value === 'ACCOMMODATION_OWNER' || role.value === 'INSURANCE_PROVIDER' )
 
