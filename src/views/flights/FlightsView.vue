@@ -64,7 +64,7 @@
                     :is-selected="isSelected(flight)"
                     @view-detail="handleViewDetail(flight.flightNumber)"
                     @update="handleUpdate(flight.flightNumber)"
-                    @cancel="openCancelModal(flight.flightNumber)"
+                    @cancel="openCancelModal(flight.flightNumber, flight.originAirport.code, flight.destinationAirport.code, flight.status, flight.airlineName, flight.departureTime)"
                     @book-flight="handleBookOneWay(flight)"
                     @select-departure="handleSelectDeparture(flight)"
                     @select-return="handleSelectReturn(flight)"
@@ -75,26 +75,66 @@
         <VModal v-model="isConfirmOpen">
             <template #title>
                 <div class="flex flex-col items-center gap-4 pt-4">
-                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-200">
+                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-50">
                         <AlertTriangle class="h-8 w-8 text-destructive" />
                     </div>
-                    <span class="text-2xl font-semibold">Cancel Flight</span>
+                    <span class="text-2xl font-bold">Confirm Flight Cancellation</span>
                 </div>
             </template>
             <template #default>
-                <div class="space-y-4 text-center">
-                    <p class="text-muted-foreground text-lg">
-                        Are you sure you want to cancel flight
-                        <strong class="text-foreground">{{ selectedFlightId }}</strong>?
+                <div class="space-y-6">
+                    <p class="text-muted-foreground text-center">
+                        Are you sure you want to cancel flight <strong class="text-foreground">{{ selectedFlightId }}</strong>?
                     </p>
+                    
+                    <div class="bg-muted/30 border rounded-xl p-4 space-y-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Route</span>
+                            <div class="font-bold flex items-center gap-2 text-foreground">
+                                {{ selectedOriginAirportCode }}
+                                <ArrowRight class="h-4 w-4 text-muted-foreground" />
+                                {{ selectedDestinationAirportCode }}
+                            </div>
+                        </div>
+                        <Separator class="bg-border/50" />
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Status</span>
+                            <Badge variant="outline" class="h-5 px-2 text-xs font-semibold">
+                                {{ selectedFlightStatus }}
+                            </Badge>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Airline</span>
+                            <span class="font-medium text-foreground">{{ selectedAirlineName }}</span>
+                        </div>
+                        <Separator class="bg-border/50" />
+
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Departure Time</span>
+                            <span class="font-semibold text-foreground font-mono">
+                                {{ selectedDepartureTime }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <Alert variant="destructive" class="text-left rounded-lg bg-red-50/50 border-red-200">
+                        <AlertTriangle class="h-4 w-4" />
+                        <AlertTitle class="ml-2 font-bold">Warning</AlertTitle>
+                        <AlertDescription class="ml-2 text-red-600">
+                            This action cannot be undone. All related bookings will be immediately affected.
+                        </AlertDescription>
+                    </Alert>
                 </div>
             </template>
             <template #footer>
                 <div class="grid grid-cols-2 gap-3 w-full">
-                    <Button variant="outline" size="lg" @click="isConfirmOpen = false">Back</Button>
+                    <Button variant="outline" size="lg" @click="isConfirmOpen = false">
+                        Keep Flight
+                    </Button>
                     <Button variant="destructive" size="lg" @click="doCancelFlight" :disabled="isDeleting">
                         <Loader2 v-if="isDeleting" class="h-4 w-4 mr-2 animate-spin" />
-                        Confirm Cancellation
+                        Yes, Cancel Flight
                     </Button>
                 </div>
             </template>
@@ -125,9 +165,10 @@ import VModal from '@/components/common/VModal.vue'
 
 // Shadcn
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 // Icons
-import { Plane, Plus, Loader2, PackageOpen, AlertTriangle } from 'lucide-vue-next'
+import { Plane, Plus, ArrowRight, Loader2, PackageOpen, AlertTriangle } from 'lucide-vue-next'
 
 import { getCurrentEndUser } from '@/lib/auth';
 
@@ -156,6 +197,11 @@ const selectedReturn = ref<FlightResponseDTO | null>(null)
 const isConfirmOpen = ref(false)
 const isDeleting = ref(false)
 const selectedFlightId = ref<string | null>(null)
+const selectedOriginAirportCode = ref<string | null>(null)
+const selectedDestinationAirportCode = ref<string | null>(null)
+const selectedFlightStatus = ref<string | null>(null)
+const selectedAirlineName = ref<string | null>(null)
+const selectedDepartureTime = ref<string | null>(null)
 
 // --- Computed ---
 const isReturnJourney = computed(() => mode.value === 'roundtrip' && selectedDeparture.value !== null && selectedDeparture.value.originAirport.code === filters.value.destinationAirport && selectedDeparture.value.destinationAirport.code === filters.value.originAirport)
@@ -209,8 +255,13 @@ function handleUpdate(id: string) {
     router.push(`/flight/${id}/update`)
 }
 
-function openCancelModal(id: string) {
+function openCancelModal(id: string, originAirportCode: string, destinationAirportCode: string, status: string, airlineName: string, departureTime: string) {
     selectedFlightId.value = id
+    selectedOriginAirportCode.value = originAirportCode
+    selectedDestinationAirportCode.value = destinationAirportCode
+    selectedFlightStatus.value = status
+    selectedAirlineName.value = airlineName
+    selectedDepartureTime.value = formatDateModal(departureTime)
     isConfirmOpen.value = true
 }
 
@@ -291,6 +342,20 @@ function handleProceedToBooking() {
     
     // 3. Jika lolos, navigasi
     router.push(`/bookings/create?departureFlightId=${selectedDeparture.value.flightNumber}&returnFlightId=${selectedReturn.value.flightNumber}`)
+}
+
+function formatDateModal(dateString: string | undefined) {
+    if (!dateString) return '-'
+    const date = new Date(dateString)
+    
+    // Manual format agar sesuai permintaan persis
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = date.toLocaleString('default', { month: 'short' });
+    const year = date.getFullYear();
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+
+    return `${day} ${month} ${year}, ${hours}:${minutes}`
 }
 
 </script>

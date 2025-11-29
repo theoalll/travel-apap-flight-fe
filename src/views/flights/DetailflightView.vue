@@ -161,23 +161,54 @@
         <VModal v-model="isConfirmOpen">
             <template #title>
                 <div class="flex flex-col items-center gap-4 pt-4">
-                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-200">
+                    <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center border-4 border-red-50">
                         <AlertTriangle class="h-8 w-8 text-destructive" />
                     </div>
-                    <span class="text-2xl font-semibold">Cancel Flight</span>
+                    <span class="text-2xl font-bold">Confirm Flight Cancellation</span>
                 </div>
             </template>
             <template #default>
-                <div class="space-y-4 text-center">
-                    <p class="text-muted-foreground text-lg">
-                        Are you sure you want to cancel flight
-                        <strong class="text-foreground">{{ flight?.flightNumber }}</strong>?
+                <div class="space-y-6">
+                    <p class="text-muted-foreground text-center">
+                        Are you sure you want to cancel flight <strong class="text-foreground">{{ flight?.flightNumber }}</strong>?
                     </p>
-                    <Alert variant="destructive" class="text-left rounded-lg">
-                        <AlertTriangle class="h-5 w-5" />
-                        <AlertTitle>Warning</AlertTitle>
-                        <AlertDescription>
-                            This action cannot be undone. All related bookings will be affected.
+                    
+                    <div class="bg-muted/30 border rounded-xl p-4 space-y-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Route</span>
+                            <div class="font-bold flex items-center gap-2 text-foreground">
+                                {{ flight?.originAirport?.code }}
+                                <ArrowRight class="h-4 w-4 text-muted-foreground" />
+                                {{ flight?.destinationAirport?.code }}
+                            </div>
+                        </div>
+                        <Separator class="bg-border/50" />
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Status</span>
+                            <Badge variant="outline" class="h-5 px-2 text-xs font-semibold">
+                                {{ flight?.status }}
+                            </Badge>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Airline</span>
+                            <span class="font-medium text-foreground">{{ flight?.airlineName }}</span>
+                        </div>
+                        <Separator class="bg-border/50" />
+
+                        <div class="flex justify-between items-center">
+                            <span class="text-muted-foreground">Departure Time</span>
+                            <span class="font-semibold text-foreground font-mono">
+                                {{ formatDateModal(flight?.departureTime) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <Alert variant="destructive" class="text-left rounded-lg bg-red-50/50 border-red-200">
+                        <AlertTriangle class="h-4 w-4" />
+                        <AlertTitle class="ml-2 font-bold">Warning</AlertTitle>
+                        <AlertDescription class="ml-2 text-red-600">
+                            This action cannot be undone. All related bookings will be immediately affected.
                         </AlertDescription>
                     </Alert>
                 </div>
@@ -185,11 +216,11 @@
             <template #footer>
                 <div class="grid grid-cols-2 gap-3 w-full">
                     <Button variant="outline" size="lg" @click="isConfirmOpen = false">
-                        Back
+                        Keep Flight
                     </Button>
                     <Button variant="destructive" size="lg" @click="doCancelFlight" :disabled="isDeleting">
                         <Loader2 v-if="isDeleting" class="h-4 w-4 mr-2 animate-spin" />
-                        Confirm Cancellation
+                        Yes, Cancel Flight
                     </Button>
                 </div>
             </template>
@@ -225,7 +256,7 @@ const role = getCurrentEndUser()?.role;
 
 // Icons
 import {
-    Plane, Loader2, ArrowLeft, PlaneTakeoff, CalendarDays,
+    Plane, Loader2, ArrowLeft, ArrowRight, PlaneTakeoff, CalendarDays,
     Building2, DoorOpen, Briefcase, Wifi, Armchair,
     Pencil, Ticket, XCircle, AlertTriangle
 } from 'lucide-vue-next'
@@ -312,6 +343,7 @@ function getSeatsForClass(classType: string): SeatResponseDTO[] {
     );
 }
 
+// Formatter umum untuk halaman detail
 function formatDate(dateString: string) {
     return new Date(dateString).toLocaleString('id-ID', {
         day: '2-digit',
@@ -320,6 +352,21 @@ function formatDate(dateString: string) {
         hour: '2-digit',
         minute: '2-digit'
     })
+}
+
+// Formatter khusus untuk Modal (DD MMM YYYY, HH:mm)
+function formatDateModal(dateString: string | undefined) {
+    if (!dateString) return '-'
+    const date = new Date(dateString)
+    
+    // Manual format agar sesuai permintaan persis
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = date.toLocaleString('default', { month: 'short' });
+    const year = date.getFullYear();
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+
+    return `${day} ${month} ${year}, ${hours}:${minutes}`
 }
 
 async function doCancelFlight() {
