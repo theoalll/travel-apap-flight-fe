@@ -489,7 +489,7 @@ async function handleSubmitBooking() {
 
     toast.info('Redirecting to your bookings...')
     await new Promise(r => setTimeout(r, 1000))
-    router.push('/bookings')
+    router.push(`/bookings/${depResult.id}`)
 
   } catch (error: any)
  {

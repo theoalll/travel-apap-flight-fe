@@ -11,6 +11,30 @@
                         {{ flight.status }}
                     </Badge>
                     <Button 
+                        v-if="mode === 'roundtrip' && isDepartureJourney && canBook" 
+                        size="sm"
+                        :variant="isSelected ? 'default' : 'outline'"
+                        class="bg-blue-600 hover:bg-blue-700 text-white"
+                        @click="$emit('selectDeparture')"
+                    >
+                        <Check v-if="isSelected" class="h-4 w-4 mr-2" />
+                        <PlaneTakeoff v-else class="h-4 w-4 mr-2" />
+                        {{ isSelected ? 'Selected' : 'Select Departure' }}
+                    </Button>
+
+                    <Button 
+                        v-if="mode === 'roundtrip' && isReturnJourney && canBook" 
+                        size="sm"
+                        :variant="isSelected ? 'default' : 'outline'"
+                        class="bg-blue-600 hover:bg-blue-700 text-white"
+                        @click="$emit('selectReturn')"
+                    >
+                        <Check v-if="isSelected" class="h-4 w-4 mr-2" />
+                        <PlaneLanding v-else class="h-4 w-4 mr-2" />
+                        {{ isSelected ? 'Selected' : 'Select Return' }}
+                    </Button>
+
+                    <Button 
                         v-if="mode === 'oneway' && canBook" 
                         size="sm"
                         @click="$emit('bookFlight')"
@@ -71,32 +95,6 @@
             <Button variant="destructive" size="sm" @click="$emit('cancel')" v-if="canCancel">
                 <XCircle class="h-4 w-4 mr-2" /> Cancel
             </Button>
-
-            
-            <Button 
-                v-if="mode === 'roundtrip' && isDepartureJourney && canBook" 
-                size="sm"
-                :variant="isSelected ? 'default' : 'outline'"
-                class="bg-blue-600 hover:bg-blue-700"
-                @click="$emit('selectDeparture')"
-            >
-                <Check v-if="isSelected" class="h-4 w-4 mr-2" />
-                <PlaneTakeoff v-else class="h-4 w-4 mr-2" />
-                {{ isSelected ? 'Selected' : 'Select Departure' }}
-            </Button>
-
-            <Button 
-                v-if="mode === 'roundtrip' && isReturnJourney && canBook" 
-                size="sm"
-                :variant="isSelected ? 'default' : 'outline'"
-                class="bg-blue-600 hover:bg-blue-700"
-                @click="$emit('selectReturn')"
-            >
-                <Check v-if="isSelected" class="h-4 w-4 mr-2" />
-                <PlaneLanding v-else class="h-4 w-4 mr-2" />
-                {{ isSelected ? 'Selected' : 'Select Return' }}
-            </Button>
-
         </CardFooter>
     </Card>
 </template>
