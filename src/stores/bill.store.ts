@@ -15,6 +15,16 @@ export const useBillStore = defineStore('bill', {
         error: null as string | null,
     }),
     actions: {
+        /**
+         * Fetches all bills based on the given parameters.
+         * 
+         * If the user is a customer, it will fetch all bills with the given status, sorted by, and sorted in the given direction.
+         * If the user is a superadmin, it will fetch all bills with the given customer ID, service name, and status.
+         * If the user is a provider, it will fetch all bills with the given customer ID, service name, and status, filtered by the provider's service name.
+         * 
+         * @param {BillFilterParams} params - The parameters to filter the bills by.
+         * @return {Promise<void>} - A promise that resolves when the bills have been fetched.
+         */
         async fetchBills(params: BillFilterParams = {}) {
             this.loading = true
             this.error = null
@@ -98,6 +108,13 @@ export const useBillStore = defineStore('bill', {
             }
         },
 
+        /**
+         * Retrieves the detail of a bill by its ID.
+         * 
+         * @param {string} id the ID of the bill to retrieve
+         * 
+         * @returns {Promise<BillResponseDTO>} a promise containing the bill's detail
+         */
         async getBillById(id: string) {
             this.loading = true
             this.error = null
@@ -117,6 +134,14 @@ export const useBillStore = defineStore('bill', {
             }
         },
 
+        /**
+         * Pays a bill by its ID, and an optional coupon code.
+         * 
+         * @param {string} billId the ID of the bill to pay
+         * @param {string} couponCode the coupon code to use when paying the bill
+         * 
+         * @returns {Promise<boolean>} a promise containing whether the payment was successful or not
+         */
         async payBill(billId: string, couponCode: string = '') {
             this.loading = true
             try {

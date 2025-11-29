@@ -21,6 +21,15 @@ export const useAirplaneStore = defineStore('airplane', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetch airplanes data from backend API.
+         * If params.airline, params.keyword, params.model, or params.year is not null or undefined, 
+         * then return filtered airplanes data.
+         * Otherwise, return all airplanes data and store it in this.airplanes.
+         * 
+         * @param {AirplaneFilterParams} params - Filter parameters.
+         * @returns {Promise<AirplaneResponseDTO[]>} - Promise containing filtered airplanes data.
+         */
         async fetchAirplanes(params: AirplaneFilterParams = {}) {
             this.loading = true;
             this.error = null;
@@ -51,6 +60,12 @@ export const useAirplaneStore = defineStore('airplane', {
                 this.loading = false;
             }
         },
+        /**
+         * Revive an airplane by its id.
+         * 
+         * @param {string} id - The id of the airplane to be revived.
+         * @returns {Promise<AirplaneResponseDTO | null>} - Promise containing the revived airplane data or null if fails.
+         */
         async reviveAirplane(id: string) {
             this.loading = true;
             this.error = null;
@@ -75,6 +90,12 @@ export const useAirplaneStore = defineStore('airplane', {
                 this.loading = false;
             }
         },
+        /**
+         * Create a new airplane.
+         * 
+         * @param {AirplaneRequestDTO} airplaneData - The new airplane data.
+         * @returns {Promise<AirplaneResponseDTO | null>} - Promise containing the created airplane data or null if fails.
+         */
         async createAirplane(airplaneData: AirplaneRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -99,6 +120,12 @@ export const useAirplaneStore = defineStore('airplane', {
                 this.loading = false;
             }
         },
+        /**
+         * Delete an airplane by its id.
+         * 
+         * @param {string} id - The id of the airplane to be deleted.
+         * @returns {Promise<AirplaneResponseDTO | null>} - Promise containing the deleted airplane data or null if fails.
+         */
         async deleteAirplane(id: string) {
             this.loading = true
             this.error = null

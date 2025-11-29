@@ -13,6 +13,12 @@ export const useSeatStore = defineStore('seat', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetches a list of seats for a given flight ID from the backend API.
+         * 
+         * @param {string} flightId - The ID of the flight to retrieve seats for.
+         * @returns {Promise<SeatResponseDTO[]>} - Promise containing the list of seats or an empty array if the request fails.
+         */
         async fetchSeatsByFlight(flightId: string) {
             this.loading = true;
             this.error = null;
@@ -33,6 +39,12 @@ export const useSeatStore = defineStore('seat', {
                 this.loading = false;
             }
         },
+        /**
+         * Fetches a list of active seats for a given flight ID from the backend API.
+         * 
+         * @param {string} flightId - The ID of the flight to retrieve active seats for.
+         * @returns {Promise<SeatResponseDTO[]>} - Promise containing the list of active seats or an empty array if the request fails.
+         */
         async fetchSeatsByFlightActive(flightId: string) {
             this.loading = true;
             this.error = null;

@@ -50,6 +50,11 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+  /**
+   * Logout from the system.
+   *
+   * @param {boolean} [silent=false] - Whether to display toast messages or not.
+   */
     async logout(silent = false) {
       try {
         this.loading = true;

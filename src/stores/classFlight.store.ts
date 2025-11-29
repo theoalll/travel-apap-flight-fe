@@ -13,6 +13,12 @@ export const useClassFlightStore = defineStore('classFlight', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Creates a new class flight.
+         * 
+         * @param {ClassFlightRequestDTO} data - The new class flight data.
+         * @returns {Promise<ClassFlightResponseDTO | null>} - Promise containing the created class flight data if successful, or null if not.
+         */
         async createClassFlight(data: ClassFlightRequestDTO) {
             this.loading = true;
             try {
@@ -32,6 +38,20 @@ export const useClassFlightStore = defineStore('classFlight', {
             }
         },
 
+        /**
+         * Updates an existing class flight.
+         * 
+         * @param {ClassFlightRequestDTO} data - The updated class flight data.
+         * @returns {Promise<ClassFlightResponseDTO | null>} - Promise containing the updated class flight data if successful, or null if not.
+         * 
+         * If the class flight is not found, a message indicating that the class flight with id {flightId} is not found will be returned.
+         * 
+         * If the seat capacity is not enough for booked seat, a message indicating that the seat capacity is not enough for booked seat will be returned.
+         * 
+         * If the seat capacity is exceeded airplane seat, a message indicating that the seat capacity is exceeded airplane seat will be returned.
+         * 
+         * If the update is successful, a message indicating that the class flight with id {flightId} is updated successfully will be returned.
+         */
         async updateClassFlight(data: ClassFlightRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -63,6 +83,12 @@ export const useClassFlightStore = defineStore('classFlight', {
             }
         },
 
+        /**
+         * Deletes a class flight by ID.
+         * 
+         * @param {number} id - ID of the class flight to be deleted
+         * @returns {Promise<boolean>} - Promise containing true if the class flight is deleted successfully, or false otherwise
+         */
         async deleteClassFlight(id: number) {
             this.loading = true;
             try {

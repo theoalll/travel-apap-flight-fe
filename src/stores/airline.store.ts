@@ -13,6 +13,11 @@ export const useAirlineStore = defineStore('airline', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetch all airlines data.
+         * 
+         * @returns Promise containing CommonResponseInterface with list of AirlineResponseDTO
+         */
         async fetchAirlines() {
             this.loading = true
             this.error = null

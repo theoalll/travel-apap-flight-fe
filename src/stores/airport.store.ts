@@ -13,6 +13,12 @@ export const useAirportStore = defineStore('airport', {
         loading: false,
     }),
     actions: {
+        /**
+         * Fetch airport list data from API.
+         * If the airport list has already been fetched, return the cached list.
+         * Otherwise, fetch the list from API and cache it.
+         * @returns {Promise<AirportDTO[]>} List of airports.
+         */
         async fetchAirports() {
             if (this.airports.length > 0) return this.airports;
             

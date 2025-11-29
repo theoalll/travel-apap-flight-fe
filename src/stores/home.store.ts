@@ -13,6 +13,11 @@ export const useHomeStore = defineStore('home', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetch home data from API.
+         * 
+         * @returns {Promise<HomeDTO | null>} - Promise containing the home data if successful, or null if not.
+         */
         async fetchData() {
             this.loading = true;
             this.error = null;

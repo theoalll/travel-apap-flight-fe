@@ -23,6 +23,15 @@ export const useBookingStore = defineStore('booking', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetch bookings data from backend API.
+         * If params.flightNumber, params.status, params.contactEmail, params.isActive, or params.keyword is not null or undefined, 
+         * then return filtered bookings data.
+         * Otherwise, return all bookings data and store it in this.bookings.
+         * 
+         * @param {BookingFilterParams} params - Filter parameters.
+         * @returns {Promise<BookingResponseDTO[]>} - Promise containing filtered bookings data.
+         */
         async fetchBookings(params: BookingFilterParams = {}) {
             this.loading = true;
             this.error = null;
@@ -51,6 +60,12 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Fetch bookings data for a given flight number from backend API.
+         * 
+         * @param {string} flightNumber - Flight number to fetch bookings for.
+         * @returns {Promise<BookingResponseDTO[]>} - Promise containing bookings data for the given flight number.
+         */
         async fetchBookingsByFlight(flightNumber: string) {
             this.loading = true;
             this.error = null;
@@ -74,6 +89,12 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Create a new booking.
+         * 
+         * @param {BookingRequestDTO} bookingData - Booking request DTO containing required information for creating a new booking.
+         * @returns {Promise<BookingResponseDTO | null>} - Promise containing the created booking data if successful, or null if not.
+         */
         async createBooking(bookingData: BookingRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -96,6 +117,12 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Get a booking by ID.
+         * 
+         * @param {string} bookingId - ID of the booking to be retrieved.
+         * @returns {Promise<BookingResponseDTO | null>} - Promise containing the booking data if successful, or null if not.
+         */
         async getBookingById(bookingId: string) {
             this.loading = true;
             this.error = null;
@@ -110,6 +137,12 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Update a booking.
+         * 
+         * @param {BookingRequestDTO} bookingData - Updated booking data
+         * @returns {Promise<BookingResponseDTO | null>} - Promise containing the updated booking data if successful, or null if not.
+         */
         async updateBooking(bookingData: BookingRequestDTO) {
             this.loading = true;
             this.error = null;
@@ -146,6 +179,12 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Delete a booking by its ID.
+         * 
+         * @param {string} id - ID of the booking to be deleted.
+         * @returns {Promise<BookingResponseDTO | null>} - Promise containing the deleted booking data if successful, or null if not.
+         */
         async deleteBooking(id: string) {
             this.loading = true;
             this.error = null;
@@ -170,6 +209,13 @@ export const useBookingStore = defineStore('booking', {
                 this.loading = false;
             }
         },
+        /**
+         * Retrieves chart statistics for a given month and year.
+         * 
+         * @param {number} month - Month of the year (1-12)
+         * @param {number} year - Year of the statistics (2000-2100)
+         * @returns {Promise<BookingChartResponseDTO | null>} - Promise containing the chart statistics data if successful, or null if not.
+         */
         async getChartStatistics(month: number, year: number) { 
             this.loading = true;
             this.error = null;

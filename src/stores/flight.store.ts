@@ -23,6 +23,15 @@ export const useFlightStore = defineStore('flight', {
         error: null as null | string,
     }),
     actions: {
+        /**
+         * Fetch flights data from backend API.
+         * If params.originAirport, params.destinationAirport, params.airline, params.status, params.isInactive, or params.keyword is not null or undefined, 
+         * then return filtered flights data.
+         * Otherwise, return all flights data and store it in this.flights.
+         * 
+         * @param {FlightFilterParams} params - Filter parameters.
+         * @returns {Promise<FlightResponseDTO[]>} - Promise containing filtered flights data.
+         */
         async fetchFlights(params: FlightFilterParams = {}) {
             this.loading = true;
             this.error = null;
@@ -63,6 +72,12 @@ export const useFlightStore = defineStore('flight', {
             }
         },
 
+        /**
+         * Retrieve a flight by its ID.
+         * 
+         * @param flightId The ID of the flight to be retrieved.
+         * @returns Promise containing FlightResponseDTO if the flight is found, otherwise null.
+         */
         async getFlightById(flightId: string) {
             this.loading = true;
             this.error = null;
@@ -83,6 +98,12 @@ export const useFlightStore = defineStore('flight', {
             }
         },
 
+        /**
+         * Create a new flight.
+         * 
+         * @param {AddFlightDTO} flightData - The new flight data.
+         * @returns {Promise<FlightResponseDTO | null>} - Promise containing the created flight data if successful, or null if not.
+         */
         async createFlight(flightData: AddFlightDTO) {
             this.loading = true;
             this.error = null;
@@ -105,6 +126,12 @@ export const useFlightStore = defineStore('flight', {
             }
         },
 
+        /**
+         * Update a flight.
+         * 
+         * @param {UpdateFlightDTO} flightData - Updated flight data.
+         * @returns {Promise<FlightResponseDTO | null>} - Promise containing the updated flight data if successful, or null if not.
+         */
         async updateFlight(flightData: UpdateFlightDTO) {
             this.loading = true;
             this.error = null;
@@ -138,6 +165,12 @@ export const useFlightStore = defineStore('flight', {
             }
         },
 
+        /**
+         * Delete a flight by its ID.
+         * 
+         * @param {string} id - ID of the flight to be deleted.
+         * @returns {Promise<FlightResponseDTO | null>} - Promise containing the deleted flight data if successful, or null if not.
+         */
         async deleteFlight(id: string) {
             this.loading = true;
             this.error = null;
@@ -158,6 +191,14 @@ export const useFlightStore = defineStore('flight', {
                 this.loading = false;
             }
         },
+        /**
+         * Fetches upcoming flights based on given interval and customer ID.
+         * If customerId is not provided, fetches upcoming flights for all customers.
+         * 
+         * @param {number} interval - Interval in hours for which upcoming flights are retrieved.
+         * @param {string} [customerId] - ID of the customer for which upcoming flights are retrieved. If not provided, fetches upcoming flights for all customers.
+         * @returns {Promise<FlightScheduleReminderDTO[]>} - Promise containing the upcoming flights data if successful, or an empty array if not.
+         */
         async fetchFlightReminders(interval: number, customerId?: string) {
             this.loading = true;
             this.error = null;

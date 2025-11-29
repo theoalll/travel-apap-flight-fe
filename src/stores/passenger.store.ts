@@ -13,6 +13,11 @@ export const usePassengerStore = defineStore('passenger', {
         error: null as string | null,
     }),
     actions: {
+        /**
+         * Fetch all passengers data from backend API.
+         * 
+         * @returns {Promise<PassengerResponseDTO[]>} - Promise containing all passengers data.
+         */
         async fetchPassengers() {
             this.loading = true
             this.error = null
@@ -34,6 +39,12 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
+        /**
+         * Create a new passenger in the backend API.
+         * 
+         * @param {PassengerRequestDTO} passengerData - Passenger data to be created.
+         * @returns {Promise<PassengerResponseDTO>} - Promise containing created passenger data.
+         */
         async createPassenger(passengerData: PassengerRequestDTO) {
             this.loading = true
             this.error = null
@@ -57,6 +68,12 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
+        /**
+         * Update a passenger in the backend API.
+         * 
+         * @param {PassengerRequestDTO} passengerData - Passenger data to be updated.
+         * @returns {Promise<PassengerResponseDTO>} - Promise containing updated passenger data.
+         */
         async updatePassenger(passengerData: PassengerRequestDTO) {
             this.loading = true
             this.error = null
@@ -81,6 +98,12 @@ export const usePassengerStore = defineStore('passenger', {
             }
         },
 
+        /**
+         * Delete a passenger by its ID.
+         * 
+         * @param {string} id - ID of the passenger to be deleted.
+         * @returns {Promise<boolean>} - Promise containing true if deletion successful, false otherwise.
+         */
         async deletePassenger(id: string) {
             this.loading = true
             this.error = null
