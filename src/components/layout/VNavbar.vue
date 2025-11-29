@@ -130,15 +130,24 @@ const isSheetOpen = ref(false)
 // Cek status login
 // Menggunakan computed agar reaktif terhadap perubahan state di store
 const isLoggedIn = computed(() => !!authStore.accessToken && !!authStore.currentEndUser)
+const role = getCurrentEndUser()?.role;
 
 // Definisi link navigasi
-const navigationLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Airplanes', href: '/airplanes' },
+var navigationLinks = [
   { name: 'Flights', href: '/flight/all' },
   { name: 'Flight Bookings', href: '/bookings' },
   { name: 'My Bills', href: '/bill' }, // Menambahkan link Bills
 ]
+
+if (role != 'CUSTOMER') {
+  navigationLinks = [
+    { name: 'Home', href: '/' },
+    { name: 'Airplanes', href: '/airplanes' },
+    { name: 'Flights', href: '/flight/all' },
+    { name: 'Flight Bookings', href: '/bookings' },
+    { name: 'My Bills', href: '/bill' }, // Menambahkan link Bills
+  ]
+}
 
 // Hydrate store saat komponen di-mount jika halaman di-refresh
 onMounted(() => {
