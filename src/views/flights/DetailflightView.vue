@@ -281,13 +281,13 @@ const isLoading = computed(() => flightStore.loading || seatStore.loading || boo
 const status = computed(() => flight.value?.status)
 
 const canUpdate = computed(() => {
-    return status.value === 'Scheduled' || status.value === 'Delayed'
+    return (status.value === 'Scheduled' || status.value === 'Delayed') && role != "CUSTOMER"
 })
 const canBook = computed(() => {
-    return status.value === 'Scheduled'
+    return (status.value === 'Scheduled') && role != "FLIGHT_AIRLINE"
 })
 const canCancel = computed(() => {
-    return status.value === 'Scheduled' || status.value === 'Delayed'
+    return (status.value === 'Scheduled' || status.value === 'Delayed') && role != "CUSTOMER"
 })
 
 // --- Computed: Mapping SeatCode ke PassengerName ---
