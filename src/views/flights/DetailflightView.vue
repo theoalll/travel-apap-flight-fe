@@ -147,7 +147,7 @@
                         Update Flight
                     </RouterLink>
                 </Button>
-                <Button v-if="canBook" size="lg" class="bg-green-600 hover:bg-green-700">
+                <Button v-if="canBook && role != 'FLIGHT_AIRLINE'" size="lg" class="bg-green-600 hover:bg-green-700">
                     <Ticket class="h-4 w-4 mr-2" />
                     Book Flight
                 </Button>
@@ -219,6 +219,9 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+
+import { getCurrentEndUser } from '@/lib/auth';
+const role = getCurrentEndUser()?.role;
 
 // Icons
 import {
