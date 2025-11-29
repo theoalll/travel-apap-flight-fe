@@ -178,7 +178,7 @@
                                                 </RouterLink>
                                             </Button>
                                             <Button
-                                                v-if="(booking.status === 1 || booking.status === 2) && (getFlightStatusById(booking.flightId) === 'Scheduled' || getFlightStatusById(booking.flightId) === 'Delayed')"
+                                                v-if="(booking.status === 1) && (getFlightStatusById(booking.flightId) === 'Scheduled' || getFlightStatusById(booking.flightId) === 'Delayed')"
                                                 variant="destructive"
                                                 size="icon"
                                                 @click="openCancelModal(booking.id)"

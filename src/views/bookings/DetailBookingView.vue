@@ -29,7 +29,7 @@
             <h1 class="text-3xl font-bold tracking-tight">Booking Details</h1>
             <p class="text-lg text-muted-foreground">{{ booking.id }}</p>
           </div>
-          <Badge :variant="getStatusVariant(booking.status)" class="text-base px-4 py-1.5 rounded-lg w-fit">
+          <Badge variant="outline" :class="getStatusClass(booking.status)" class="text-base px-4 py-1.5 rounded-lg w-fit">
             {{ getStatusText(booking.status) }}
           </Badge>
         </div>
@@ -134,7 +134,7 @@
                   Edit Booking
                 </RouterLink>
               </Button>
-              <Button v-if="booking.status === 1" size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
+              <Button v-if="(booking.status === 1) && (getFlightStatusById(booking.flightId) == 'Scheduled'  || getFlightStatusById(booking.flightId) == 'Delayed')" size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
                 <XCircle class="h-4 w-4 mr-2" />
                 Cancel Booking
               </Button>
@@ -216,6 +216,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useBookingStore } from '@/stores/booking.store'
+import { useFlightStore } from '@/stores/flight.store'
 import { toast } from 'vue-sonner'
 
 // Types
@@ -241,6 +242,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 const bookingStore = useBookingStore()
+const flightStore = useFlightStore()
 
 const booking = ref<BookingResponseDTO | null>(null)
 const isLoading = ref(true)
@@ -328,14 +330,20 @@ function getStatusText(status: number) {
   }
 }
 
-function getStatusVariant(status: number): 'default' | 'secondary' | 'destructive' | 'outline' {
-  switch (status) {
-    case 1: return 'secondary' // Unpaid
-    case 2: return 'default' // Paid
-    case 3: return 'destructive' // Cancelled
-    case 4: return 'outline' // Rescheduled
-    default: return 'secondary'
-  }
+// Fungsi helper baru untuk warna badge
+function getStatusClass(status: number) {
+    switch (status) {
+        case 1: // Unpaid - Kuning
+            return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200'
+        case 2: // Paid - Hijau
+            return 'bg-green-100 text-green-800 hover:bg-green-100 border-green-200'
+        case 3: // Cancelled - Abu-abu
+            return 'bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200'
+        case 4: // Rescheduled - Biru
+            return 'bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200'
+        default:
+            return 'bg-gray-100 text-gray-800'
+    }
 }
 
 function getGenderText(gender: number) {
@@ -346,4 +354,11 @@ function getGenderText(gender: number) {
     default: return 'N/A'
   }
 }
+
+function getFlightStatusById(id: string) {
+  flightStore.fetchFlights();
+  const flight = flightStore.flights.find(f => f.flightNumber === id);
+  return flight ? flight.status : 'Unknown';
+}
+
 </script>
