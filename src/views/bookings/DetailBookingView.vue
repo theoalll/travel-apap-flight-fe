@@ -356,7 +356,6 @@ function getGenderText(gender: number) {
 }
 
 function getFlightStatusById(id: string) {
-  flightStore.fetchFlights();
   const flight = flightStore.flights.find(f => f.flightNumber === id);
   return flight ? flight.status : 'Unknown';
 }

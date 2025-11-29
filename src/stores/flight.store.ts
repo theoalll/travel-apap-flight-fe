@@ -44,8 +44,6 @@ export const useFlightStore = defineStore('flight', {
                     queryParams.append('isInactive', 'true');
                 }
 
-                console.log(queryParams.toString());
-
                 const response = await backendApi.get<CommonResponseInterface<FlightResponseDTO[]>>(`${baseFlightUrl}/all?${queryParams.toString()}`);
                 
                 if (response.data && response.data.status === 200) {
