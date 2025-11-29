@@ -341,8 +341,8 @@ function formatCurrency(value: number) {
 //
 function getStatusText(status: number) {
     switch (status) {
-        case 1: return 'Paid';
-        case 2: return 'Unpaid';
+        case 1: return 'Unpaid';
+        case 2: return 'Paid';
         case 3: return 'Cancelled';
         case 4: return 'Rescheduled';
         default: return 'Unknown';
@@ -351,9 +351,9 @@ function getStatusText(status: number) {
 
 function getStatusVariant(status: number): 'default' | 'secondary' | 'destructive' | 'outline' {
     switch (status) {
-        case 2: return 'default'; // Paid
         case 1: return 'secondary'; // Unpaid
-        case 5: return 'destructive'; // Cancelled
+        case 2: return 'default'; // Paid
+        case 3: return 'destructive'; // Cancelled
         case 4: return 'outline'; // Rescheduled
         default: return 'secondary';
     }
