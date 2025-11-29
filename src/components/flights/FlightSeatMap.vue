@@ -92,7 +92,7 @@ const props = defineProps({
 const authStore = useAuthStore()
 
 // Cek apakah user adalah SUPERADMIN
-const isSuperAdmin = computed(() => authStore.currentEndUser?.role === 'SUPERADMIN')
+const isSuperAdmin = computed(() => authStore.currentEndUser?.role === 'SUPERADMIN' || authStore.currentEndUser?.role === 'FLIGHT_AIRLINE')
 
 // State untuk Modal
 const isModalOpen = ref(false)
