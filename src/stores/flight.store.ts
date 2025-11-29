@@ -1,4 +1,4 @@
-import type { FlightResponseDTO, AddFlightDTO, UpdateFlightDTO } from "@/interfaces/flight.interface";
+import type { FlightResponseDTO, AddFlightDTO, UpdateFlightDTO, FlightScheduleReminderDTO } from "@/interfaces/flight.interface";
 import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
@@ -154,6 +154,32 @@ export const useFlightStore = defineStore('flight', {
             } catch (error) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error while deleting flight: ${this.error}`);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async fetchFlightReminders(interval: number, customerId?: string) {
+            this.loading = true;
+            this.error = null;
+            try {
+                const queryParams = new URLSearchParams();
+                queryParams.append('interval', interval.toString());
+                
+                if (customerId) {
+                    queryParams.append('customerId', customerId);
+                }
+
+                const response = await backendApi.get<CommonResponseInterface<FlightScheduleReminderDTO[]>>(
+                    `${baseFlightUrl}/reminder?${queryParams.toString()}`
+                );
+
+                if (response.data.status === 200) {
+                    return response.data.data;
+                }
+                return [];
+            } catch (error) {
+                console.error("Failed to fetch flight reminders", error);
+                return [];
             } finally {
                 this.loading = false;
             }

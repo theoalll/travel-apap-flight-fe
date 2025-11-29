@@ -56,7 +56,15 @@
                 <CardContent class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-6">
                     <div class="space-y-1">
                         <Label for="flightNumber">Flight Number</Label>
-                        <Input id="flightNumber" v-model="filters.flightNumber" placeholder="Search by flight number..." />
+                        <div class="relative">
+                            <Plane class="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                id="flightNumber" 
+                                v-model="filters.flightNumber" 
+                                placeholder="Search by flight number..." 
+                                class="pl-9"
+                            />
+                        </div>
                     </div>
                     <div class="space-y-1">
                         <Label for="status">Status</Label>
@@ -136,7 +144,10 @@
                             <template v-else-if="bookingStore.bookings.length === 0">
                                 <TableRow>
                                     <TableCell :colspan="9" class="h-24 text-center">
-                                        No bookings found.
+                                        <div class="flex flex-col items-center justify-center text-muted-foreground py-6">
+                                            <Search class="h-8 w-8 mb-2 opacity-50" />
+                                            <p>No bookings found matching your criteria.</p>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             </template>
@@ -144,7 +155,7 @@
                                 <TableRow v-for="booking in bookingStore.bookings" :key="booking.id">
                                     <TableCell class="font-medium">{{ booking.id }}</TableCell>
                                     <TableCell>
-                                        <div>{{ booking.flightId }}</div>
+                                        <div class="font-semibold">{{ booking.flightId }}</div>
                                         <div class="text-xs text-muted-foreground">
                                             {{ booking.originAirportCode }} &rarr; {{ booking.destinationAirportCode }}
                                         </div>
@@ -193,6 +204,13 @@
                     </Table>
                 </CardContent>
             </Card>
+
+            <section v-if="isCustomer" class="mt-12 pt-8 border-t">
+                <FlightReminderList 
+                    :reminders="reminders" 
+                    :loading="isLoadingReminders" 
+                />
+            </section>
         </div>
 
         <VModal v-model="isModalOpen">
@@ -232,15 +250,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { ref, onMounted, computed, watch } from 'vue' // Tambahkan 'watch'
+import { RouterLink, useRouter, useRoute } from 'vue-router' // Tambahkan 'useRoute'
 import { useBookingStore } from '@/stores/booking.store'
 import type { BookingFilterParams } from '@/stores/booking.store'
+import { useFlightStore } from '@/stores/flight.store'
+import { useAuthStore } from '@/stores/auth.store' 
+import { getCurrentEndUser } from '@/lib/auth'
+
+// Types & DTO
+import type { FlightScheduleReminderDTO } from '@/interfaces/flight.interface'
 
 // Komponen
 import VModal from '@/components/common/VModal.vue'
+import FlightReminderList from '@/components/flights/FlightReminderList.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
@@ -252,17 +277,18 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 // Icons
 import {
     BookCopy, BarChart, Ticket, CheckCircle, Clock, RotateCw, Search,
-    Loader2, Pencil, XCircle, AlertTriangle, Eye
+    Loader2, Pencil, XCircle, AlertTriangle, Eye, Plane
 } from 'lucide-vue-next'
-import { useFlightStore } from '@/stores/flight.store'
-import { getCurrentEndUser } from '@/lib/auth'
 
 // --- Store & State ---
 const bookingStore = useBookingStore()
 const flightStore = useFlightStore()
+const authStore = useAuthStore()
 const router = useRouter()
+const route = useRoute() // Gunakan route
 
-const role = getCurrentEndUser()?.role;
+const role = computed(() => authStore.currentEndUser?.role)
+const isCustomer = computed(() => role.value === 'CUSTOMER')
 
 // State untuk filter
 const defaultFilters = {
@@ -274,20 +300,34 @@ const defaultFilters = {
 }
 const filters = ref({ ...defaultFilters })
 
-// State untuk Modal
+// State untuk Reminder & Modal
 const isModalOpen = ref(false)
 const selectedBookingId = ref<string | null>(null)
+const reminders = ref<FlightScheduleReminderDTO[]>([])
+const isLoadingReminders = ref(false)
 
 // --- Computed Stats ---
 const totalBookings = computed(() => bookingStore.bookings.length)
-const paidBookings = computed(() => {
-    return bookingStore.bookings.filter(b => b.status === 2).length
-})
-const unpaidBookings = computed(() => {
-    return bookingStore.bookings.filter(b => b.status === 1).length
-})
+const paidBookings = computed(() => bookingStore.bookings.filter(b => b.status === 2).length)
+const unpaidBookings = computed(() => bookingStore.bookings.filter(b => b.status === 1).length)
 
 // --- Methods ---
+
+// 1. Fetching Reminder (Customer Only)
+async function fetchCustomerReminders() {
+    if (!isCustomer.value) return
+
+    isLoadingReminders.value = true
+    const userId = authStore.currentEndUser?.id
+    
+    const data = await flightStore.fetchFlightReminders(24, userId)
+    if (data) {
+        reminders.value = data
+    }
+    isLoadingReminders.value = false
+}
+
+// 2. Handle Filter (Kirim ke Backend)
 function handleFilter() {
     const params: BookingFilterParams = {
         ...filters.value,
@@ -298,10 +338,12 @@ function handleFilter() {
 
 function resetFilters() {
     filters.value = { ...defaultFilters }
+    // Hapus query param dari URL jika ada agar bersih
+    router.replace({ query: {} })
     handleFilter()
 }
 
-// --- Modal & Action Methods ---
+// 3. Modal Actions
 function openCancelModal(id: string) {
     selectedBookingId.value = id
     isModalOpen.value = true
@@ -315,22 +357,16 @@ async function handleCancelConfirm() {
     selectedBookingId.value = null
 }
 
-// --- Helper Functions ---
+// --- Helpers ---
 function formatDate(dateString: string) {
     return new Date(dateString).toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     })
 }
 
 function formatCurrency(value: number) {
     return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
+        style: 'currency', currency: 'IDR', minimumFractionDigits: 0
     }).format(value)
 }
 
@@ -344,28 +380,41 @@ function getStatusText(status: number) {
     }
 }
 
-// Fungsi styling baru untuk Badge
 function getStatusClass(status: number) {
     switch (status) {
-        case 1: // Unpaid - Kuning
-            return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200'
-        case 2: // Paid - Hijau
-            return 'bg-green-100 text-green-800 hover:bg-green-100 border-green-200'
-        case 3: // Cancelled - Abu-abu
-            return 'bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200'
-        case 4: // Rescheduled - Biru (Opsional)
-            return 'bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200'
-        default:
-            return 'bg-gray-100 text-gray-800'
+        case 1: return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200'
+        case 2: return 'bg-green-100 text-green-800 hover:bg-green-100 border-green-200'
+        case 3: return 'bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200'
+        case 4: return 'bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200'
+        default: return 'bg-gray-100 text-gray-800'
     }
 }
 
+function getFlightStatusById(id: string) {
+  const flight = flightStore.flights.find(f => f.flightNumber === id);
+  return flight ? flight.status : 'Unknown';
+}
+
+// --- Lifecycle & Watchers ---
+
 onMounted(() => {
+    // 1. Cek Query Param saat halaman dimuat (untuk navigasi dari Home/Email)
+    if (route.query.flightNumber) {
+        filters.value.flightNumber = route.query.flightNumber as string
+    }
+
+    // 2. Fetch Data Awal
     handleFilter()
+    fetchCustomerReminders()
 })
 
-function getFlightStatusById(id: string) {
-    const flight = flightStore.flights.find(f => f.flightNumber === id);
-    return flight ? flight.status : 'Unknown';
-}
+// 3. Watcher: Bereaksi jika user mengklik reminder SAAT SUDAH berada di halaman ini
+watch(() => route.query.flightNumber, (newFlightNumber) => {
+    if (newFlightNumber) {
+        filters.value.flightNumber = newFlightNumber as string
+        handleFilter() // Kirim ulang request ke backend
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+})
 </script>

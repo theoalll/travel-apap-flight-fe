@@ -53,3 +53,15 @@ export interface UpdateFlightDTO {
     baggageAllowance: number;
     facilities: string;
 }
+
+export interface FlightScheduleReminderDTO {
+    flightNumber: string;
+    airlineName: string;
+    origin: string;
+    destination: string;
+    departureTime: string;
+    remainingTime: string;
+    status: number;
+    totalPaidBookings: number;
+    totalUnpaidBookings: number;
+}

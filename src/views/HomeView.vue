@@ -121,6 +121,22 @@
       </section>
 
     </div>
+
+    <div class="container max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <div class="space-y-8">
+        
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          </header>
+
+        <section v-if="canViewReminders" class="pt-4 border-t">
+          <FlightReminderList 
+            :reminders="reminders" 
+            :loading="isLoadingReminders" 
+          />
+        </section>
+
+      </div>
+    </div>
   </main>
 </template>
 
@@ -129,6 +145,11 @@ import { ref, onMounted, computed, markRaw } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { HomeDTO } from '@/interfaces/helper/home.interface'
 import { useHomeStore } from '@/stores/home.store'
+
+import { useAuthStore } from '@/stores/auth.store'
+import { useFlightStore } from '@/stores/flight.store'
+import type { FlightScheduleReminderDTO } from '@/interfaces/flight.interface'
+import FlightReminderList from '@/components/flights/FlightReminderList.vue'
 
 // Shadcn/ui Components
 import { Button } from '@/components/ui/button'
@@ -162,6 +183,16 @@ const stats = ref<HomeDTO>({
 const isLoading = ref(false)
 const lastUpdated = ref(new Date())
 const homeStore = useHomeStore()
+const authStore = useAuthStore()
+const flightStore = useFlightStore()
+
+// State
+const reminders = ref<FlightScheduleReminderDTO[]>([])
+const isLoadingReminders = ref(false)
+
+// Computed
+const role = computed(() => authStore.currentEndUser?.role)
+const canViewReminders = computed(() => ['SUPERADMIN', 'FLIGHT_AIRLINE'].includes(role.value || ''))
 
 // --- Quick Actions Definition ---
 const quickActions = [
@@ -211,8 +242,21 @@ async function fetchDashboardData() {
   isLoading.value = false
 }
 
+async function fetchReminders() {
+  if (!canViewReminders.value) return
+  
+  isLoadingReminders.value = true
+  // Ambil reminder untuk 24 jam ke depan
+  const data = await flightStore.fetchFlightReminders(24)
+  if (data) {
+    reminders.value = data
+  }
+  isLoadingReminders.value = false
+}
+
 onMounted(() => {
   fetchDashboardData();
+  fetchReminders();
 })
 </script>
 
