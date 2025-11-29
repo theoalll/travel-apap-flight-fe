@@ -136,6 +136,7 @@
 
             <FlightBookingList 
                 :bookings="bookings"
+                v-if="role != 'CUSTOMER'"
             />
         </div>
 
