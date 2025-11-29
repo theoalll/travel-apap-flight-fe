@@ -12,7 +12,7 @@
                         Manage all passenger bookings.
                     </p>
                 </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
+                <div class="flex items-center gap-2 flex-shrink-0" v-if="role != 'CUSTOMER'">
                     <Button asChild size="lg" variant="outline" class="hidden sm:flex">
                         <RouterLink to="/statistics/bookings">
                             <BarChart class="h-4 w-4 mr-2" />
