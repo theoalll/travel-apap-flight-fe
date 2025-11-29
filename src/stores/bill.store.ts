@@ -58,8 +58,21 @@ export const useBillStore = defineStore('bill', {
                         queryParams.append('customerId', params.customerId)
                     }
 
+                    var url = `${baseBillUrl}`
+                    if (role === "FLIGHT_AIRLINE") {
+                        url += "/Flight" 
+                    } else if (role == "ACCOMODATION_OWNER") {
+                        url += "/Accommodation"
+                    } else if (role == "RENTAL_VENDOR") {
+                        url += "/VehicleRental"
+                    } else if (role == "INSURANCE_PROVIDER") {
+                        url += "/Insurance"
+                    } else if (role == "TOUR_PACKAGE_VENDOR") {
+                        url += "/TourPackage"
+                    }
+
                     response = await backendApi.get<CommonResponseInterface<BillResponseDTO[]>>(
-                        `${baseBillUrl}/${params.serviceName}?${queryParams.toString()}`
+                        url + `?${queryParams.toString()}`
                     )
                 }
 

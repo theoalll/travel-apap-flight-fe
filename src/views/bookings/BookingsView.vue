@@ -82,7 +82,7 @@
                         <Input id="search" v-model="filters.keyword" placeholder="Booking ID, email, phone..." />
                     </div>
 
-                    <div class="flex items-end space-x-2 pb-1">
+                    <div class="flex items-end space-x-2 pb-1" v-if="role != 'CUSTOMER'">
                         <div class="flex items-center space-x-2">
                             <Switch 
                             id="show-inactive" 
@@ -157,7 +157,7 @@
                                     <TableCell class="text-center">{{ booking.passengerCount }}</TableCell>
                                     <TableCell class="text-right">{{ formatCurrency(booking.totalPrice) }}</TableCell>
                                     <TableCell>
-                                        <Badge :variant="getStatusVariant(booking.status)">
+                                        <Badge variant="outline" :class="getStatusClass(booking.status)">
                                             {{ getStatusText(booking.status) }}
                                         </Badge>
                                     </TableCell>
@@ -178,7 +178,7 @@
                                                 </RouterLink>
                                             </Button>
                                             <Button
-                                                v-if="booking.status === 1 || booking.status === 2"
+                                                v-if="(booking.status === 1 || booking.status === 2) && (getFlightStatusById(booking.flightId) === 'Scheduled' || getFlightStatusById(booking.flightId) === 'Delayed')"
                                                 variant="destructive"
                                                 size="icon"
                                                 @click="openCancelModal(booking.id)"
@@ -254,17 +254,22 @@ import {
     BookCopy, BarChart, Ticket, CheckCircle, Clock, RotateCw, Search,
     Loader2, Pencil, XCircle, AlertTriangle, Eye
 } from 'lucide-vue-next'
+import { useFlightStore } from '@/stores/flight.store'
+import { getCurrentEndUser } from '@/lib/auth'
 
 // --- Store & State ---
 const bookingStore = useBookingStore()
+const flightStore = useFlightStore()
 const router = useRouter()
+
+const role = getCurrentEndUser()?.role;
 
 // State untuk filter
 const defaultFilters = {
     flightNumber: '',
     status: 'all',
     contactEmail: '',
-    isInactive: 'n', // Default 'Active Only' (isDeleted=false)
+    isInactive: 'n', 
     keyword: ''
 }
 const filters = ref({ ...defaultFilters })
@@ -276,11 +281,9 @@ const selectedBookingId = ref<string | null>(null)
 // --- Computed Stats ---
 const totalBookings = computed(() => bookingStore.bookings.length)
 const paidBookings = computed(() => {
-    // Status 2 = Paid
     return bookingStore.bookings.filter(b => b.status === 2).length
 })
 const unpaidBookings = computed(() => {
-    // Status 1 = Unpaid
     return bookingStore.bookings.filter(b => b.status === 1).length
 })
 
@@ -298,10 +301,6 @@ function resetFilters() {
     handleFilter()
 }
 
-function handleViewDetail(id: string) {
-    router.push(`/bookings/${id}`)
-}
-
 // --- Modal & Action Methods ---
 function openCancelModal(id: string) {
     selectedBookingId.value = id
@@ -310,9 +309,6 @@ function openCancelModal(id: string) {
 
 async function handleCancelConfirm() {
     if (!selectedBookingId.value) return
-
-    // Panggil action delete dari store
-    // Store akan otomatis refresh list dan show toast
     await bookingStore.deleteBooking(selectedBookingId.value)
     
     isModalOpen.value = false
@@ -338,7 +334,6 @@ function formatCurrency(value: number) {
     }).format(value)
 }
 
-//
 function getStatusText(status: number) {
     switch (status) {
         case 1: return 'Unpaid';
@@ -349,17 +344,28 @@ function getStatusText(status: number) {
     }
 }
 
-function getStatusVariant(status: number): 'default' | 'secondary' | 'destructive' | 'outline' {
+// Fungsi styling baru untuk Badge
+function getStatusClass(status: number) {
     switch (status) {
-        case 1: return 'secondary'; // Unpaid
-        case 2: return 'default'; // Paid
-        case 3: return 'destructive'; // Cancelled
-        case 4: return 'outline'; // Rescheduled
-        default: return 'secondary';
+        case 1: // Unpaid - Kuning
+            return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-yellow-200'
+        case 2: // Paid - Hijau
+            return 'bg-green-100 text-green-800 hover:bg-green-100 border-green-200'
+        case 3: // Cancelled - Abu-abu
+            return 'bg-gray-100 text-gray-800 hover:bg-gray-100 border-gray-200'
+        case 4: // Rescheduled - Biru (Opsional)
+            return 'bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200'
+        default:
+            return 'bg-gray-100 text-gray-800'
     }
 }
 
 onMounted(() => {
     handleFilter()
 })
+
+function getFlightStatusById(id: string) {
+    const flight = flightStore.flights.find(f => f.flightNumber === id);
+    return flight ? flight.status : 'Unknown';
+}
 </script>
