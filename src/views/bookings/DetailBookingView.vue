@@ -134,7 +134,7 @@
                   Edit Booking
                 </RouterLink>
               </Button>
-              <Button v-if="booking.status === 2" size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
+              <Button v-if="booking.status === 1" size="lg" variant="destructive" class="w-full" @click="isCancelModalOpen = true">
                 <XCircle class="h-4 w-4 mr-2" />
                 Cancel Booking
               </Button>
@@ -252,7 +252,7 @@ const bookingId = computed(() => route.params.id as string)
 // --- Computed ---
 const canEditOrCancel = computed(() => {
   if (!booking.value) return false
-  return booking.value.status === 1 || booking.value.status === 2
+  return booking.value.status === 1 
 })
 
 // --- Data Fetching ---
