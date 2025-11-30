@@ -101,7 +101,7 @@
 
         </CardContent>
         
-        <CardFooter v-if="canPay && role == 'CUSTOMER'" class="bg-muted/10 flex justify-end gap-3 p-6 border-t">
+        <CardFooter v-if="canPay && role === 'CUSTOMER'" class="bg-muted/10 flex justify-end gap-3 p-6 border-t">
             <Button size="lg" class="w-full md:w-auto bg-green-600 hover:bg-green-700 shadow-lg shadow-green-200" @click="isPayModalOpen = true">
                 <CreditCard class="h-5 w-5 mr-2" />
                 Bayar Sekarang
