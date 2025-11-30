@@ -14,9 +14,6 @@ backendApi.interceptors.request.use((config) => {
         config.headers.Authorization = `Bearer ${token}`;
     }
 
-    // Header API-KEY
-    config.headers['API-KEY'] = import.meta.env.VITE_API_KEY || 'piIs314159';
-
     return config;
 });
 
